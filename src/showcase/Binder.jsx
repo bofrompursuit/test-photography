@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BINDER_TABS } from "./binder-data";
 import ShowcaseImage from "./ShowcaseImage";
@@ -13,7 +13,7 @@ import ShowcaseImage from "./ShowcaseImage";
  */
 
 const EASE = [0.6, 0.02, 0.2, 1];
-const SPREAD_QUERY = "(min-width: 1024px), (horizontal-viewport-segments: 2)";
+const SPREAD_QUERY = "(min-width: 1024px), (horizontal-viewport-segments: 2), (pointer: coarse) and (min-width: 700px) and (min-aspect-ratio: 1/1)";
 
 const NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
@@ -323,6 +323,16 @@ export default function Binder() {
   const closeBinder = () => { setMoving({ from: idx, to: 0 }); setIdx(0); setCoverTop(true); setCoverGone(false); setOpen(false); };
 
   useEffect(() => { if (spread) setCoverGone(false); }, [spread]);
+
+  // Foldables: folding to the outer screen shows the closed cover; unfolding opens the binder into the spread.
+  const wasSpread = useRef(spread);
+  useEffect(() => {
+    if (wasSpread.current === spread) return;
+    wasSpread.current = spread;
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    if (spread) goTo(0);
+    else closeBinder();
+  }, [spread]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === "Escape") closeBinder(); };
