@@ -136,7 +136,7 @@ function EndTabs({ onClose, onScroll, inside }) {
       transition={{ duration: 0.45, delay: 0.5, ease: EASE }}
     >
       <motion.button type="button" onClick={onClose} whileHover={{ x: 4 }} className={`${base} ${inside ? "top-[8%]" : "top-[10%]"}`} style={style("#c4503f")}>
-        Close the binder
+        Close the Lookbook
       </motion.button>
       <motion.button type="button" onClick={onScroll} whileHover={{ x: 4 }} className={`${base} ${inside ? "top-[54%]" : "top-[62%]"}`} style={style("#c2842a")}>
         Keep scrolling ↓
@@ -236,8 +236,7 @@ function CoverFront({ onOpen, reduce, total, hidden, fill }) {
       {/* Retail index label */}
       <div className={`absolute left-[13%] top-[11%] z-20 flex h-[78%] w-[50%] ${fill ? "portrait:top-[17%] portrait:h-[66%] landscape:left-[9%] landscape:top-[7%] landscape:h-[86%] landscape:w-[30%] landscape:py-[2%]" : ""} flex-col items-center rounded-[4px] bg-white px-[5%] py-[5%] text-center shadow-[0_6px_16px_rgba(0,0,0,0.35)]`}>
         <div className="w-full rounded-xl bg-[#1ea54a] px-2 py-1.5 text-white shadow-inner">
-          <p className="text-[0.6rem] font-extrabold uppercase leading-tight tracking-wide">Tech Lookbook</p>
-          <p className="text-[1.05rem] font-extrabold uppercase leading-none">3 Tabs</p>
+          <p className="text-[0.95rem] font-extrabold leading-tight">Bo Moldenhauer</p>
         </div>
         <div className="mt-[8%] w-[118%] bg-black px-2 py-2.5 text-white">
           <p className="text-[0.76rem] font-bold uppercase leading-tight tracking-[0.12em]">Tech Lookbook<br />&amp; Services</p>
@@ -280,7 +279,7 @@ function CoverBack({ hidden }) {
       <p className="absolute inset-x-[10%] top-[8%] text-xs leading-relaxed text-white/70">
         Tap a tab or swipe a page to flip through the dividers.
       </p>
-      <div className="absolute inset-x-0 top-0 h-[57%] overflow-hidden"><PocketCard className="left-[14%] top-[63%] w-[64%]" /></div>
+      <div className="absolute inset-0" style={{ clipPath: "polygon(0 0, 100% 0, 100% 56.5%, 50% 56.5%, 0 61.8%)" }}><PocketCard className="left-[14%] top-[36%] w-[64%]" /></div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%]" style={{ clipPath: "polygon(0 12%, 50% 0, 100% 0, 100% 100%, 0 100%)", backgroundImage: `${NOISE}, linear-gradient(180deg, #c92a1c, #a91d15)`, boxShadow: "inset 0 2px 0 rgba(255,255,255,0.3)" }} />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[8%] h-[39%] w-[6%]" style={{ background: "repeating-linear-gradient(180deg, rgba(255,255,255,0.2) 0 2px, rgba(0,0,0,0.12) 2px 4px)" }} />
     </div>
@@ -488,8 +487,8 @@ export default function Binder() {
             <button
               type="button"
               onClick={closeBinder}
-              aria-label="Close the binder"
-              title="Close the binder"
+              aria-label="Close the Lookbook"
+              title="Close the Lookbook"
               className="absolute right-2.5 top-2.5 z-[70] grid h-7 w-7 place-items-center rounded-full bg-black/[0.06] text-sm leading-none text-black/45 transition-colors hover:bg-black/15 hover:text-black/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40"
             >
               ✕
