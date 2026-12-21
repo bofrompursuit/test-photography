@@ -1,5 +1,4 @@
-import { categories } from "./projects";
-import WorkShowcase from "./WorkShowcase";
+import Binder from "./Binder";
 
 const BASEQ_FILE_ID = "1ebXqxCnAy3TL2BxvpFlVpVemqY1XsO9t";
 const BASEQ_VIEW_URL = `https://drive.google.com/file/d/${BASEQ_FILE_ID}/view?usp=sharing`;
@@ -79,8 +78,8 @@ export default function FeaturedShowcase() {
   return (
     <>
       <div className="px-[clamp(20px,5vw,56px)] pt-[clamp(40px,6vh,76px)] text-center">
-        <h2 className="text-[clamp(1.8rem,4vw,2.75rem)] font-semibold tracking-tight text-white">
-          Tech Lookbook + Services
+        <h2 className="sr-only">
+          Tech Lookbook &amp; Services
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-white/50">
           Building automated workflows and smart AI tools that optimize finance
@@ -91,7 +90,7 @@ export default function FeaturedShowcase() {
       <div className="pb-[clamp(24px,4vh,48px)]">
         {/* All three subsections in one panel, switched by tabs; nothing opens on top. */}
         <div className="mt-[clamp(24px,4vh,48px)]">
-          <WorkShowcase categories={categories} lead={LOOKBOOK_LINK} />
+          <div className="px-[clamp(16px,4vw,56px)]"><Binder lead={LOOKBOOK_LINK} intro="Passion projects, B2B builds and partner work. Open it up and flip through the tabs." /></div>
         </div>
 
         {/* Case study: BaseQ, placed after Bo in Colla"BO"ration. */}
