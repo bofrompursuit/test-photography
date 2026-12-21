@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BINDER_TABS } from "./binder-data";
 import ShowcaseImage from "./ShowcaseImage";
@@ -13,7 +14,7 @@ import ShowcaseImage from "./ShowcaseImage";
  */
 
 const EASE = [0.6, 0.02, 0.2, 1];
-const SPREAD_QUERY = "(min-width: 1024px), (horizontal-viewport-segments: 2), (pointer: coarse) and (min-width: 700px) and (min-aspect-ratio: 1/1)";
+const SPREAD_QUERY = "(min-width: 1024px), (horizontal-viewport-segments: 2), (pointer: coarse) and (min-width: 700px) and (min-height: 600px) and (min-aspect-ratio: 1/1)";
 
 const NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
@@ -218,9 +219,9 @@ function PocketCard({ small, className = "", style }) {
 const DIAG_POCKET = "polygon(0 0, 50% 0, 86% 12%, 86% 100%, 0 100%)";
 
 /** Front of the cover: label card, imprint, diagonal pocket and heat-sealed seam. */
-function CoverFront({ onOpen, reduce, total, withCard, hidden }) {
+function CoverFront({ onOpen, reduce, total, hidden, fill }) {
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px]" style={{ ...PLASTIC, visibility: hidden ? "hidden" : "visible", opacity: hidden ? 0 : 1, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+    <div className={`absolute inset-0 overflow-hidden ${fill ? "" : "rounded-[14px] rounded-l-[6px]"}`} style={{ ...PLASTIC, visibility: hidden ? "hidden" : "visible", opacity: hidden ? 0 : 1, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
       <div className="pointer-events-none absolute inset-0 z-30"><Holes /></div>
       <p className="absolute right-[5%] top-[32%] text-center text-[0.58rem] font-bold uppercase tracking-[0.2em] text-white/80">
         Bo B2B<br />
@@ -233,7 +234,7 @@ function CoverFront({ onOpen, reduce, total, withCard, hidden }) {
       <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-[8%] z-10 h-[49.3%] w-[6%]" style={{ background: "repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 2px, rgba(0,0,0,0.12) 2px 4px), rgba(0,0,0,0.06)", boxShadow: "-1px 0 0 rgba(255,255,255,0.25), 1px 0 0 rgba(0,0,0,0.2)" }} />
 
       {/* Retail index label */}
-      <div className="absolute left-[13%] top-[11%] z-20 flex h-[78%] w-[50%] flex-col items-center rounded-[4px] bg-white px-[5%] py-[5%] text-center shadow-[0_6px_16px_rgba(0,0,0,0.35)]">
+      <div className={`absolute left-[13%] top-[11%] z-20 flex h-[78%] w-[50%] ${fill ? "portrait:top-[17%] portrait:h-[66%] landscape:left-[9%] landscape:top-[7%] landscape:h-[86%] landscape:w-[30%] landscape:py-[2%]" : ""} flex-col items-center rounded-[4px] bg-white px-[5%] py-[5%] text-center shadow-[0_6px_16px_rgba(0,0,0,0.35)]`}>
         <div className="w-full rounded-xl bg-[#1ea54a] px-2 py-1.5 text-white shadow-inner">
           <p className="text-[0.6rem] font-extrabold uppercase leading-tight tracking-wide">Tech Lookbook</p>
           <p className="text-[1.05rem] font-extrabold uppercase leading-none">3 Tabs</p>
@@ -242,12 +243,15 @@ function CoverFront({ onOpen, reduce, total, withCard, hidden }) {
           <p className="text-[0.76rem] font-bold uppercase leading-tight tracking-[0.12em]">Tech Lookbook<br />&amp; Services</p>
           <p className="mt-1 text-[0.7rem] tracking-[0.25em]">★★★★★</p>
         </div>
-        <div aria-hidden="true" className="relative mt-[12%] w-[72%] flex-1">
-          <div className="absolute -top-1.5 left-[12%] flex gap-0.5">
-            {BINDER_TABS.map((t) => <span key={t.id} className="block h-1.5 w-4 rounded-t-sm" style={{ background: t.color }} />)}
-          </div>
-          <div className="absolute inset-0 rounded-sm" style={PLASTIC}>
-            <div className="absolute inset-x-0 bottom-0 h-1/2" style={{ clipPath: "polygon(0 0, 50% 0, 86% 14%, 86% 100%, 0 100%)", background: "rgba(255,255,255,0.14)" }} />
+        {/* Mini binder: keeps a 3:4 shape and sits centred in the space left on the label */}
+        <div aria-hidden="true" className="mt-[10%] flex min-h-0 w-full flex-1 items-center justify-center">
+          <div className="relative aspect-[3/4] max-h-full w-[62%]">
+            <div className="absolute -top-1.5 left-[12%] flex gap-0.5">
+              {BINDER_TABS.map((t) => <span key={t.id} className="block h-1.5 w-4 rounded-t-sm" style={{ background: t.color }} />)}
+            </div>
+            <div className="absolute inset-0 rounded-sm" style={PLASTIC}>
+              <div className="absolute inset-x-0 bottom-0 h-1/2" style={{ clipPath: "polygon(0 0, 50% 0, 86% 14%, 86% 100%, 0 100%)", background: "rgba(255,255,255,0.14)" }} />
+            </div>
           </div>
         </div>
         <p className="mt-1 text-[0.58rem] font-semibold text-black/45">{total} builds inside</p>
@@ -319,6 +323,29 @@ export default function Binder() {
   const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
   const rootRef = useRef(null);
 
+  // Phones (a foldable's outer screen included): open the site on the binder cover, full screen.
+  const [splash, setSplash] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse) and (max-width: 932px) and (max-height: 932px)").matches &&
+    !window.matchMedia(SPREAD_QUERY).matches);
+  const [splashOpening, setSplashOpening] = useState(false);
+  useEffect(() => {
+    if (!splash) return undefined;
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => { html.style.overflow = prev; };
+  }, [splash]);
+  const endSplash = (openIt) => {
+    setSplash(false);
+    if (openIt) {
+      requestAnimationFrame(() => {
+        rootRef.current?.scrollIntoView({ block: "start" });
+        setTimeout(() => goTo(0), 250);
+      });
+    }
+  };
+
   // Hide the site nav while the binder fills the screen.
   useEffect(() => {
     const el = rootRef.current;
@@ -380,6 +407,31 @@ export default function Binder() {
 
   return (
     <div ref={rootRef} className="w-full overflow-x-clip pb-10 pt-12">
+      {splash && typeof document !== "undefined"
+        ? createPortal(
+            <div className="fixed inset-0 z-[200] bg-[#0a0a0c]" style={{ perspective: 2000 }} role="dialog" aria-label="Tech Lookbook cover">
+              <motion.div
+                className="absolute inset-0"
+                style={{ transformOrigin: "left center", willChange: "transform" }}
+                initial={false}
+                animate={splashOpening ? { rotateY: -105, opacity: 0 } : { rotateY: 0, opacity: 1 }}
+                transition={{ duration: reduce ? 0.01 : 0.9, ease: EASE, opacity: { duration: reduce ? 0.01 : 0.9, times: [0, 1] } }}
+                onAnimationComplete={() => { if (splashOpening) endSplash(true); }}
+              >
+                <CoverFront fill onOpen={() => setSplashOpening(true)} reduce={reduce} total={total} />
+                <Rings className="z-30" />
+              </motion.div>
+              <button
+                type="button"
+                onClick={() => endSplash(false)}
+                className="absolute bottom-[max(12px,env(safe-area-inset-bottom))] right-[max(16px,env(safe-area-inset-right))] z-10 rounded-full bg-black/25 px-3 py-1.5 text-xs font-semibold text-white/85 backdrop-blur"
+              >
+                Skip to site
+              </button>
+            </div>,
+            document.body,
+          )
+        : null}
       <motion.div
         className={`binder-book relative mx-auto grid ${spread ? "max-w-[960px] grid-cols-2" : "max-w-[430px] grid-cols-1"}`}
         style={{ perspective: 2400 }}
@@ -463,7 +515,7 @@ export default function Binder() {
             >
               {(back) => (
                 <>
-                  {back ? <CoverBack /> : <CoverFront onOpen={() => goTo(0)} reduce={reduce} total={total} />}
+                  {back ? (spread ? <CoverBack /> : null) : <CoverFront onOpen={() => goTo(0)} reduce={reduce} total={total} />}
                 </>
               )}
             </Turnable>
