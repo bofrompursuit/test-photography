@@ -90,7 +90,7 @@ export default function FeaturedShowcase() {
       <div className="pb-[clamp(24px,4vh,48px)]">
         {/* All three subsections in one panel, switched by tabs; nothing opens on top. */}
         <div className="mt-[clamp(24px,4vh,48px)]">
-          <div className="px-[clamp(16px,4vw,56px)]"><Binder lead={LOOKBOOK_LINK} intro="Passion projects, B2B builds and partner work. Open it up and flip through the tabs." /></div>
+          <div className="px-[clamp(16px,4vw,56px)]"><Binder lead={LOOKBOOK_LINK} /></div>
         </div>
 
         {/* Case study: BaseQ, placed after Bo in Colla"BO"ration. */}

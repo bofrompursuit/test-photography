@@ -7,6 +7,7 @@
  *   image    thumbnail under public/assets/img/ (gradient shows if it fails to load)
  *   summary  one or two sentences: what it does / the problem it solves (left empty: fill in)
  *   stack    skills and tech used, shown as chips
+ *   (tab) short  optional shorter label for the tab itself
  *   brand    client, brand or organization, where there is one (left empty: fill in)
  */
 export const BINDER_TABS = [
@@ -278,6 +279,7 @@ export const BINDER_TABS = [
   {
     "id": "partners-collaboration",
     "label": "Partners & Collaboration",
+    "short": "Partners & Collab",
     "color": "#f59e0b",
     "subtitle": "Featured Teamwork, Award-Winning builds & Joint Ventures",
     "items": [

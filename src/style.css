@@ -700,3 +700,19 @@ video {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 80px -30px rgba(0, 0, 0, 0.8);
 }
 .intro-video__frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- Tech Lookbook binder: unfolded dual-screen phones ---------- */
+/* Each page fills one screen segment and the spine sits on the hinge. */
+@media (horizontal-viewport-segments: 2) {
+  .binder-book {
+    width: 100vw;
+    max-width: none !important;
+    margin-left: calc(50% - 50vw);
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0) !important;
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
+}
+/* Folded cover screen (narrow phones): the closed cover runs edge to edge. */
+@media (max-width: 430px) {
+  .binder-book { margin-inline: -12px; }
+}

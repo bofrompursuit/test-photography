@@ -1,29 +1,67 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BINDER_TABS } from "./binder-data";
 import ShowcaseImage from "./ShowcaseImage";
 
 /**
- * Tech Lookbook as a tabbed binder: a closed cover, a 3D page-turn to open it, then colour-coded divider tabs
- * (always visible) that flip between the three groups of builds. Desktop shows a two-page spread; phones a single
- * page with the tabs as a row on top. All builds come from binder-data.js.
+ * Tech Lookbook as a portrait, tabbed polypropylene binder.
+ * - Phones: one 3:4 binder (max 430px). The cover swings open on the rings; swipe or tap tabs to flip dividers.
+ * - Desktop and unfolded dual-screen phones: a two-page spread. The cover swings 180° over the spine and becomes the
+ *   inside cover (left); the divider page sits on the right. On dual-screen devices the spine is mapped to the hinge
+ *   with the viewport-segment env() values (see .binder-book in style.css).
+ * Pure CSS/SVG: gradients, an inline SVG noise filter, layered shadows and 3D transforms. Data: binder-data.js.
  */
 
-const COVER = "#e5402f";
-const EASE = [0.65, 0, 0.35, 1];
+const EASE = [0.6, 0.02, 0.2, 1];
+const SPREAD_QUERY = "(min-width: 1024px), (horizontal-viewport-segments: 2)";
 
-// Matte plastic: fine diagonal grain plus a soft top light. Pure CSS, no image.
-const MATTE = {
-  backgroundImage:
-    "linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 40%)," +
-    "repeating-linear-gradient(45deg, rgba(0,0,0,0.035) 0 2px, rgba(255,255,255,0.03) 2px 4px)",
+const NOISE =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
+// Crimson polypropylene: grain, a soft top-left light, and the base red.
+const PLASTIC = {
+  backgroundImage: `${NOISE}, radial-gradient(130% 70% at 15% 0%, rgba(255,255,255,0.26), transparent 55%), linear-gradient(165deg, #f2422d, #dc2d1d 55%, #c2231a)`,
+  boxShadow:
+    "inset 0 0 0 1px rgba(255,255,255,0.16), inset 0 2px 0 rgba(255,255,255,0.35), inset -3px 0 0 rgba(0,0,0,0.12), inset 0 -3px 0 rgba(0,0,0,0.14), 0 34px 60px -24px rgba(0,0,0,0.85), 0 10px 20px rgba(0,0,0,0.35)",
 };
+const INSIDE = {
+  backgroundImage: `${NOISE}, linear-gradient(200deg, #d8301f, #b51f16 70%, #a01c14)`,
+  boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.12), inset -18px 0 30px -14px rgba(0,0,0,0.55)",
+};
+const TAB_SHEEN = "linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.08) 45%, rgba(0,0,0,0.06))";
 
-function Holes({ className = "" }) {
+function useSpread() {
+  const get = () => typeof window !== "undefined" && window.matchMedia(SPREAD_QUERY).matches;
+  const [spread, setSpread] = useState(get);
+  useEffect(() => {
+    const m = window.matchMedia(SPREAD_QUERY);
+    const on = () => setSpread(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return spread;
+}
+
+/** Punched holes with crescent die-cut slits, on the left edge of a sheet. */
+function Holes({ tone = "#0a0a0c" }) {
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute left-3 top-0 bottom-0 flex flex-col justify-around py-10 sm:left-4 ${className}`}>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex w-8 flex-col justify-around py-[14%]">
       {[0, 1, 2].map((i) => (
-        <span key={i} className="block h-4 w-4 rounded-full bg-[#0a0a0c] shadow-[inset_0_2px_3px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.25)] sm:h-5 sm:w-5" />
+        <span key={i} className="relative ml-2.5 block h-4 w-4">
+          <span className="absolute inset-0 rounded-full" style={{ background: tone, boxShadow: "inset 0 2px 3px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.3)" }} />
+          <span className="absolute -left-2 top-1/2 h-5 w-2.5 -translate-y-1/2 rounded-l-full border-l-2 border-black/35" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Metal rings that show once the binder is open. */
+function Rings({ className = "" }) {
+  return (
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 z-30 flex flex-col justify-around py-[14%] ${className}`}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="block h-3.5 w-9 rounded-full" style={{ border: "3px solid", borderColor: "#eef0f3 #8d9199 #6b6f77 #b9bcc3", boxShadow: "0 3px 5px rgba(0,0,0,0.45)" }} />
       ))}
     </div>
   );
@@ -31,7 +69,7 @@ function Holes({ className = "" }) {
 
 function Tabs({ active, onPick, glow, open }) {
   return (
-    <div role="tablist" aria-label="Lookbook sections" className="sticky top-[72px] z-30 flex gap-1.5 px-3 sm:static sm:z-20 sm:gap-2 sm:pl-16 sm:pr-6">
+    <div role="tablist" aria-label="Lookbook sections" className="absolute inset-x-[7%] -top-[34px] z-30 flex justify-between gap-1.5 sm:-top-[38px]">
       {BINDER_TABS.map((t, i) => {
         const on = open && active === t.id;
         return (
@@ -43,13 +81,23 @@ function Tabs({ active, onPick, glow, open }) {
             aria-selected={on}
             aria-controls="binder-page"
             onClick={() => onPick(t.id)}
-            animate={glow ? { y: [0, -8, 0], boxShadow: ["0 0 0 0 rgba(255,255,255,0)", `0 0 26px 4px ${t.color}`, "0 0 0 0 rgba(255,255,255,0)"] } : { y: on ? -4 : 0, boxShadow: "0 0 0 0 rgba(255,255,255,0)" }}
-            transition={glow ? { duration: 0.7, delay: 0.25 + i * 0.28, ease: "easeInOut" } : { type: "spring", stiffness: 400, damping: 30 }}
+            animate={{ y: on ? -4 : 0, filter: glow ? ["brightness(1)", "brightness(1.35)", "brightness(1)"] : "brightness(1)" }}
+            transition={glow ? { duration: 0.6, delay: 0.15 + i * 0.25 } : { type: "spring", stiffness: 420, damping: 30 }}
             whileHover={{ y: -6 }}
-            className="relative flex-1 rounded-t-xl px-2 pb-3 pt-2.5 text-center text-[0.72rem] font-semibold leading-tight text-white sm:flex-none sm:px-5 sm:text-sm"
-            style={{ background: t.color, ...MATTE, opacity: !open || on ? 1 : 0.82 }}
+            className="relative h-[44px] w-[31%] overflow-hidden rounded-t-[10px] px-1 pb-3 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:h-[48px] sm:text-[0.72rem]"
+            style={{ background: `${TAB_SHEEN}, ${t.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", opacity: !open || on ? 1 : 0.85, textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
           >
-            {t.label}
+            {t.short || t.label}
+            {glow && (
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-y-0 w-1/2 -skew-x-12"
+                style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)" }}
+                initial={{ left: "-60%" }}
+                animate={{ left: "120%" }}
+                transition={{ duration: 0.6, delay: 0.15 + i * 0.25 }}
+              />
+            )}
           </motion.button>
         );
       })}
@@ -57,167 +105,218 @@ function Tabs({ active, onPick, glow, open }) {
   );
 }
 
+/** Small tab edges down the right side, like the divider stack in the photo. Mouse shortcuts only. */
+function EdgeTabs({ onPick }) {
+  return (
+    <div aria-hidden="true" className="absolute -right-[9px] top-[12%] flex h-[62%] flex-col justify-around">
+      {BINDER_TABS.map((t) => (
+        <button key={t.id} type="button" tabIndex={-1} onClick={() => onPick(t.id)} className="block h-[22%] w-[12px] rounded-r-md" style={{ background: `${TAB_SHEEN}, ${t.color}` }} />
+      ))}
+    </div>
+  );
+}
+
 function Item({ item, color }) {
   return (
-    <li className="flex gap-3.5 rounded-2xl bg-white p-3 shadow-[0_1px_0_rgba(0,0,0,0.06)] ring-1 ring-black/5 sm:p-3.5">
-      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl sm:h-16 sm:w-16">
+    <li className="flex gap-3 border-b border-dashed border-black/10 py-3 last:border-0">
+      <span className="mt-2 h-2 w-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
+      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg ring-1 ring-black/10">
         <ShowcaseImage src={item.image} gradient={item.gradient} alt="" />
       </div>
       <div className="min-w-0 flex-1">
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-semibold text-[#17171c] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40"
-        >
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[0.95rem] font-semibold text-[#17171c] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40">
           {item.title}
           <span aria-hidden="true" className="text-xs" style={{ color }}>↗</span>
         </a>
         {item.brand ? <p className="text-xs font-medium text-black/50">{item.brand}</p> : null}
-        {item.summary ? <p className="mt-1 text-sm leading-snug text-black/70">{item.summary}</p> : null}
-        {item.stack?.length ? (
-          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Skills and tech">
-            {item.stack.map((s) => (
-              <li key={s} className="rounded-full bg-black/[0.05] px-2 py-0.5 text-[0.7rem] font-medium text-black/65">{s}</li>
-            ))}
-          </ul>
-        ) : null}
+        {item.summary ? <p className="mt-0.5 text-[0.82rem] leading-snug text-black/70">{item.summary}</p> : null}
+        {item.stack?.length ? <p className="mt-1 text-[0.72rem] font-medium leading-snug text-black/50">{item.stack.join(" · ")}</p> : null}
       </div>
     </li>
   );
 }
 
-export default function Binder({ intro, lead }) {
+function TabHeader({ tab, onClose, light }) {
+  return (
+    <div>
+      <span className="inline-block rounded-full px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white" style={{ background: tab.color }}>
+        {tab.items.length} builds
+      </span>
+      <h3 className={`mt-2 text-2xl font-semibold tracking-tight ${light ? "text-white" : "text-[#17171c]"}`}>{tab.label}</h3>
+      <p className={`mt-1 text-sm leading-snug ${light ? "text-white/75" : "text-black/55"}`}>{tab.subtitle}</p>
+      {onClose ? (
+        <button type="button" onClick={onClose} className={`mt-2 text-xs font-semibold underline-offset-4 hover:underline ${light ? "text-white/80" : "text-black/50"}`}>
+          Close the binder
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Front of the cover: label card, imprints, diagonal pocket and heat-sealed seam. */
+function CoverFront({ onOpen, reduce, total }) {
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px]" style={{ ...PLASTIC, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+      <Holes />
+      <p className="absolute left-[11%] top-[3.5%] text-sm font-semibold italic tracking-tight text-white/85">Bo.</p>
+      <p className="absolute right-[5%] top-[40%] text-center text-[0.58rem] font-bold uppercase tracking-[0.2em] text-white/80">
+        Bo B2B<br />
+        <span className="tracking-[0.1em]">★★★★★</span>
+      </p>
+
+      {/* Diagonal slash pocket with a raised heat-sealed seam on the right */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[56%]" style={{ clipPath: "polygon(0 0, 50% 0, 86% 12%, 86% 100%, 0 100%)", background: "linear-gradient(180deg, rgba(255,255,255,0.13), rgba(0,0,0,0.05))", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.3)" }} />
+      <div aria-hidden="true" className="absolute bottom-0 right-[8%] h-[49.3%] w-[6%]" style={{ background: "repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 2px, rgba(0,0,0,0.12) 2px 4px), rgba(0,0,0,0.06)", boxShadow: "-1px 0 0 rgba(255,255,255,0.25), 1px 0 0 rgba(0,0,0,0.2)" }} />
+
+      {/* Retail index label */}
+      <div className="absolute left-[13%] top-[11%] flex h-[78%] w-[50%] flex-col items-center rounded-[4px] bg-white px-[5%] py-[5%] text-center shadow-[0_6px_16px_rgba(0,0,0,0.35)]">
+        <div className="w-full rounded-xl bg-[#1ea54a] px-2 py-1.5 text-white shadow-inner">
+          <p className="text-[0.6rem] font-extrabold uppercase leading-tight tracking-wide">Tech Lookbook</p>
+          <p className="text-[1.05rem] font-extrabold uppercase leading-none">3 Tabs</p>
+        </div>
+        <div className="mt-[8%] w-[118%] bg-black px-2 py-2.5 text-white">
+          <p className="text-[0.76rem] font-bold uppercase leading-tight tracking-[0.12em]">Tech Lookbook<br />&amp; Services</p>
+          <p className="mt-1 text-[0.7rem] tracking-[0.25em]">★★★★★</p>
+        </div>
+        {/* Mini binder preview */}
+        <div aria-hidden="true" className="relative mt-[12%] w-[72%] flex-1">
+          <div className="absolute -top-1.5 left-[12%] flex gap-0.5">
+            {BINDER_TABS.map((t) => <span key={t.id} className="block h-1.5 w-4 rounded-t-sm" style={{ background: t.color }} />)}
+          </div>
+          <div className="absolute inset-0 rounded-sm" style={PLASTIC}>
+            <div className="absolute inset-x-0 bottom-0 h-1/2" style={{ clipPath: "polygon(0 0, 50% 0, 86% 14%, 86% 100%, 0 100%)", background: "rgba(255,255,255,0.14)" }} />
+          </div>
+        </div>
+        <p className="mt-1 text-[0.58rem] font-semibold text-black/45">{total} builds inside</p>
+        <motion.button
+          type="button"
+          onClick={onOpen}
+          aria-controls="binder-page"
+          animate={reduce ? undefined : { scale: [1, 1.06, 1] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          whileHover={{ rotate: -2, scale: 1.08 }}
+          className="relative mt-[6%] w-[112%] -rotate-2 px-2 py-2 text-[0.8rem] font-extrabold leading-tight text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+        >
+          <span aria-hidden="true" className="absolute inset-0 -skew-x-6 rounded-[3px]" style={{ background: "linear-gradient(95deg, #ffe600, #ffd60a 60%, #ffe94d)", boxShadow: "0 2px 0 rgba(0,0,0,0.15)" }} />
+          <span className="relative">Tap to Open the Page →</span>
+        </motion.button>
+      </div>
+    </div>
+  );
+}
+
+/** Back of the cover: the inside front cover, with its own pocket and the open tab's header. */
+function CoverBack({ tab, onClose }) {
+  return (
+    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+      <div className="absolute inset-x-[10%] top-[8%]">
+        <TabHeader tab={tab} onClose={onClose} light />
+        <p className="mt-6 max-w-[16rem] text-xs leading-relaxed text-white/65">Tap a tab or swipe the page to flip between dividers.</p>
+      </div>
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[44%]" style={{ clipPath: "polygon(0 12%, 50% 0, 100% 0, 100% 100%, 0 100%)", background: "linear-gradient(180deg, rgba(255,255,255,0.14), rgba(0,0,0,0.12))", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.25)" }} />
+      <div aria-hidden="true" className="absolute bottom-0 left-[8%] h-[39%] w-[6%]" style={{ background: "repeating-linear-gradient(180deg, rgba(255,255,255,0.2) 0 2px, rgba(0,0,0,0.12) 2px 4px)" }} />
+    </div>
+  );
+}
+
+export default function Binder({ lead }) {
   const reduce = useReducedMotion();
+  const spread = useSpread();
   const [open, setOpen] = useState(false);
   const [coverGone, setCoverGone] = useState(false);
   const [glow, setGlow] = useState(false);
   const [active, setActive] = useState(BINDER_TABS[0].id);
-  const pageRef = useRef(null);
-  const tab = BINDER_TABS.find((t) => t.id === active);
+  const [dir, setDir] = useState(1);
+  const idx = BINDER_TABS.findIndex((t) => t.id === active);
+  const tab = BINDER_TABS[idx];
+  const total = BINDER_TABS.reduce((n, t) => n + t.items.length, 0);
 
-  const openBinder = () => {
-    setOpen(true);
-    if (reduce) setCoverGone(true);
-  };
   const closeBinder = () => { setCoverGone(false); setOpen(false); };
-
-  // Once the cover has turned, run the tab highlight sequence once.
-  useEffect(() => {
-    if (!coverGone) return undefined;
-    setGlow(true);
-    const t = setTimeout(() => setGlow(false), 1800);
-    return () => clearTimeout(t);
-  }, [coverGone]);
-
   const pick = (id) => {
-    if (!open) openBinder();
+    setDir(BINDER_TABS.findIndex((t) => t.id === id) >= idx ? 1 : -1);
     setActive(id);
+    setOpen(true);
   };
+  const step = (d) => {
+    const n = idx + d;
+    if (n >= 0 && n < BINDER_TABS.length) pick(BINDER_TABS[n].id);
+  };
+
+  // Single screen: once the cover has swung away, take it out. Spread: it stays as the inside cover.
+  const onCoverDone = () => { if (open && !spread) setCoverGone(true); };
+  useEffect(() => { if (spread) setCoverGone(false); }, [spread]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    setGlow(true);
+    const t = setTimeout(() => setGlow(false), 1300);
+    return () => clearTimeout(t);
+  }, [open]);
 
   return (
-    <div className="mx-auto w-full max-w-[1120px]">
-      {lead ? <div className="mb-6 flex justify-center">{lead}</div> : null}
+    <div className="w-full overflow-x-clip pb-10 pt-10">
+      {lead ? <div className="mb-14 flex justify-center">{lead}</div> : null}
 
-      <div className="relative" style={{ perspective: 2400 }}>
-        <Tabs active={active} onPick={pick} glow={glow} open={open} />
+      {/* Closed on a wide screen, the book slides so the cover sits centred; it slides back as it opens. */}
+      <motion.div
+        className={`binder-book relative mx-auto grid ${spread ? "max-w-[960px] grid-cols-2" : "max-w-[430px] grid-cols-1"}`}
+        style={{ perspective: 2200 }}
+        animate={{ x: spread && !open ? "-25%" : 0 }}
+        transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}
+      >
+        {spread ? <div aria-hidden="true" /> : null}
 
-        {/* The binder: interior page (always rendered) with the cover on top until it turns. */}
-        <div className="relative -mt-px min-h-[560px] rounded-[22px] sm:min-h-[620px]" style={{ transformStyle: "preserve-3d" }}>
-          <div className="absolute inset-0 rounded-[22px] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)]" style={{ background: COVER, ...MATTE }} aria-hidden="true" />
+        {/* The divider page, with the cover hinged on its left edge (the rings / the hinge). */}
+        <div className="relative aspect-[3/4]" style={{ transformStyle: "preserve-3d" }}>
+          <Tabs active={active} onPick={pick} glow={glow} open={open} />
+          <EdgeTabs onPick={pick} />
 
-          {/* Interior divider page */}
           <div
             id="binder-page"
-            ref={pageRef}
             role="tabpanel"
             aria-labelledby={`tab-${active}`}
-            aria-hidden={!coverGone && !reduce ? "true" : undefined}
-            className={`relative m-2 min-h-[544px] overflow-hidden rounded-[18px] bg-[#f6f4ef] sm:m-2.5 sm:min-h-[600px] ${coverGone ? "" : "max-h-[544px] sm:max-h-[600px]"}`}
+            className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px] bg-[#f7f5ef] shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)]"
+            style={{ backgroundImage: `${NOISE}, linear-gradient(90deg, rgba(0,0,0,0.18), transparent 7%)`, perspective: 1600 }}
           >
-            <Holes className="hidden opacity-70 sm:flex" />
-            <div className="absolute inset-y-0 left-0 w-1.5 sm:w-2" style={{ background: tab.color }} aria-hidden="true" />
+            <Holes tone="#2a2a30" />
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={active}
-                initial={reduce ? false : { opacity: 0, rotateY: -12, x: 24 }}
-                animate={{ opacity: 1, rotateY: 0, x: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, rotateY: 10, x: -24 }}
-                transition={{ duration: 0.35, ease: EASE }}
-                style={{ transformOrigin: "left center" }}
-                className="grid gap-6 py-6 pl-5 pr-4 sm:pl-16 sm:pr-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-10 lg:py-9"
+                initial={reduce ? { opacity: 0 } : { rotateY: dir > 0 ? 70 : -70, opacity: 0 }}
+                animate={{ rotateY: 0, opacity: 1 }}
+                exit={reduce ? { opacity: 0 } : { rotateY: dir > 0 ? -70 : 70, opacity: 0 }}
+                transition={{ duration: 0.32, ease: EASE }}
+                style={{ transformOrigin: "left center", touchAction: "pan-y" }}
+                onPanEnd={(_, info) => { if (Math.abs(info.offset.x) > 60 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) step(info.offset.x < 0 ? 1 : -1); }}
+                className="absolute inset-0 flex flex-col pl-11 pr-5 pt-6 sm:pl-12 sm:pr-6"
               >
-                {/* Left page: the divider's title */}
-                <div className="lg:border-r lg:border-black/10 lg:pr-8">
-                  <span className="inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-white" style={{ background: tab.color }}>
-                    {tab.items.length} builds
-                  </span>
-                  <h3 className="mt-3 text-2xl font-semibold tracking-tight text-[#17171c] sm:text-3xl">{tab.label}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-black/60 sm:text-base">{tab.subtitle}</p>
-                  <button
-                    type="button"
-                    onClick={closeBinder}
-                    className="mt-5 hidden text-sm font-medium text-black/50 underline-offset-4 hover:text-black hover:underline lg:inline-block"
-                  >
-                    Close the binder
-                  </button>
-                </div>
-                {/* Right page: the builds */}
-                <ul className="grid gap-2.5 sm:grid-cols-2 lg:max-h-[540px] lg:overflow-y-auto lg:pr-1">
+                <div className="absolute inset-y-0 left-8 w-px bg-[#e66]/40" aria-hidden="true" />
+                {!spread ? <div className="pb-2"><TabHeader tab={tab} onClose={open ? closeBinder : null} /></div> : null}
+                <ul className="-mr-2 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4 pr-2" aria-label={`${tab.label} builds`}>
                   {tab.items.map((it) => <Item key={it.title} item={it} color={tab.color} />)}
                 </ul>
               </motion.div>
             </AnimatePresence>
           </div>
 
-          {/* Front cover: turns open on the left spine, then leaves the way. */}
-          {!coverGone && (
+          {open ? <Rings className="-left-[18px]" /> : null}
+
+          {(spread || !coverGone) && (
             <motion.div
-              className="absolute inset-0 z-10 overflow-hidden rounded-[22px]"
-              style={{ background: COVER, ...MATTE, transformOrigin: "left center", backfaceVisibility: "hidden" }}
+              className="absolute inset-0 z-20"
+              style={{ transformOrigin: "left center", transformStyle: "preserve-3d", willChange: "transform" }}
               initial={false}
-              animate={open ? { rotateY: -165, opacity: [1, 1, 0] } : { rotateY: 0, opacity: 1 }}
-              transition={{ duration: 1.1, ease: EASE, opacity: { duration: 1.1, times: [0, 0.75, 1] } }}
-              onAnimationComplete={() => { if (open) setCoverGone(true); }}
+              animate={open ? { rotateY: -180, skewY: reduce ? 0 : [0, -2.5, 0], opacity: spread ? 1 : [1, 1, 0] } : { rotateY: 0, skewY: 0, opacity: 1 }}
+              transition={{ duration: reduce ? 0.01 : 1.05, ease: EASE, skewY: { duration: 1.05, times: [0, 0.45, 1] }, opacity: { duration: 1.05, times: [0, 0.8, 1] } }}
+              onAnimationComplete={onCoverDone}
+              aria-hidden={open && !spread ? "true" : undefined}
             >
-              <Holes />
-              {/* Diagonal front pocket */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[42%]"
-                style={{ background: "rgba(255,255,255,0.08)", clipPath: "polygon(0 18%, 52% 18%, 70% 0, 100% 0, 100% 100%, 0 100%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25)" }}
-              />
-              <p className="absolute left-12 top-6 text-sm font-semibold italic text-white/80 sm:left-16">Bo.</p>
-              <div className="relative flex h-full flex-col items-center justify-center px-12 py-16 text-center sm:px-20">
-                {/* Label panel, like the binder's product label */}
-                <div className="w-full max-w-md overflow-hidden rounded-xl bg-white text-[#17171c] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)]">
-                  <div className="bg-[#16a34a] px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-white">
-                    {BINDER_TABS.reduce((n, t) => n + t.items.length, 0)} builds · {BINDER_TABS.length} tabs
-                  </div>
-                  <div className="bg-[#17171c] px-5 py-5 text-white">
-                    <p aria-hidden="true" className="text-[clamp(1.6rem,3.6vw,2.5rem)] font-semibold leading-tight tracking-tight">Tech Lookbook &amp; Services</p>
-                  </div>
-                  {intro ? <p className="px-5 py-4 text-sm leading-relaxed text-black/60">{intro}</p> : null}
-                </div>
-                <motion.button
-                  type="button"
-                  onClick={openBinder}
-                  aria-controls="binder-page"
-                  aria-expanded={open}
-                  animate={reduce ? undefined : { scale: [1, 1.05, 1], boxShadow: ["0 0 0 0 rgba(255,255,255,0.55)", "0 0 0 14px rgba(255,255,255,0)", "0 0 0 0 rgba(255,255,255,0)"] }}
-                  transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                  whileHover={{ scale: 1.07, rotate: -1.5 }}
-                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-base font-semibold text-[#17171c] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60"
-                >
-                  Open the Page
-                  <span aria-hidden="true">→</span>
-                </motion.button>
-                <p className="mt-3 text-xs text-white/75">Or pick a tab above</p>
-              </div>
+              <CoverFront onOpen={() => setOpen(true)} reduce={reduce} total={total} />
+              <CoverBack tab={tab} onClose={closeBinder} />
             </motion.div>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
