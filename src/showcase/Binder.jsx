@@ -30,21 +30,19 @@ const INSIDE = {
 };
 const TAB_SHEEN = "linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.08) 45%, rgba(0,0,0,0.06))";
 
-/** A sheet that turns on rotateY and tells its children which side is facing the viewer. */
-function Turnable({ endBack, children, onAnimationComplete, ...props }) {
+/**
+ * A sheet that turns on rotateY. It tells its children which side faces the viewer, switching at the halfway
+ * point of the turn on a timer, so the hidden side can be unmounted outright. (iOS Safari can show a back face
+ * through, or leave animated children on screen, even with backface-visibility and visibility set.)
+ */
+function Turnable({ endBack, flipAt = 0, children, ...props }) {
   const [back, setBack] = useState(endBack);
-  return (
-    <motion.div
-      {...props}
-      onUpdate={(l) => {
-        const r = typeof l.rotateY === "number" ? l.rotateY : parseFloat(l.rotateY);
-        if (!Number.isNaN(r)) setBack(r < -90);
-      }}
-      onAnimationComplete={(d) => { setBack(endBack); onAnimationComplete?.(d); }}
-    >
-      {children(back)}
-    </motion.div>
-  );
+  useEffect(() => {
+    if (back === endBack) return undefined;
+    const t = setTimeout(() => setBack(endBack), flipAt);
+    return () => clearTimeout(t);
+  }, [endBack]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <motion.div {...props}>{children(back)}</motion.div>;
 }
 
 function useSpread() {
@@ -325,7 +323,7 @@ export default function Binder() {
   useEffect(() => {
     const el = rootRef.current;
     if (!el || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle("nav-autohide", e.isIntersecting), { threshold: 0.45 });
+    const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle("nav-autohide", e.isIntersecting), { rootMargin: "-40% 0px -40% 0px", threshold: 0 });
     io.observe(el);
     return () => { io.disconnect(); document.documentElement.classList.remove("nav-autohide"); };
   }, []);
@@ -405,6 +403,7 @@ export default function Binder() {
                 <Turnable
                   key={t.id}
                   endBack={turned}
+                  flipAt={reduce ? 0 : (delay + 0.45) * 1000}
                   className="absolute inset-0"
                   style={{ transformOrigin: "left center", transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d", zIndex: z, willChange: "transform", visibility: !spread && turned && !inMotion ? "hidden" : "visible" }}
                   initial={false}
@@ -415,10 +414,17 @@ export default function Binder() {
                 >
                   {(back) => (
                     <>
-                      <LeafTab tab={t} i={i} on={open && i === idx} glow={glow} onPick={pick} hidden={back} />
-                      <LeafTab tab={t} i={i} back on={false} glow={false} onPick={pick} hidden={!back} />
-                      <Face tab={t} onSwipe={(d) => goTo(idx + d)} hidden={back} />
-                      <Face tab={t} back onSwipe={(d) => goTo(idx + d)} hidden={!back} />
+                      {back ? (
+                        <>
+                          <LeafTab tab={t} i={i} back on={false} glow={false} onPick={pick} />
+                          <Face tab={t} back onSwipe={(d) => goTo(idx + d)} />
+                        </>
+                      ) : (
+                        <>
+                          <LeafTab tab={t} i={i} on={open && i === idx} glow={glow} onPick={pick} />
+                          <Face tab={t} onSwipe={(d) => goTo(idx + d)} />
+                        </>
+                      )}
                     </>
                   )}
                 </Turnable>
@@ -446,6 +452,7 @@ export default function Binder() {
           {(spread || !coverGone) && (
             <Turnable
               endBack={open}
+              flipAt={reduce ? 0 : 520}
               className="absolute inset-0"
               style={{ transformOrigin: "left center", transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d", willChange: "transform", zIndex: coverTop ? 60 : 5 }}
               initial={false}
@@ -456,8 +463,7 @@ export default function Binder() {
             >
               {(back) => (
                 <>
-                  <CoverFront onOpen={() => goTo(0)} reduce={reduce} total={total} withCard={!spread} hidden={back} />
-                  <CoverBack hidden={!back} />
+                  {back ? <CoverBack /> : <CoverFront onOpen={() => goTo(0)} reduce={reduce} total={total} />}
                 </>
               )}
             </Turnable>
