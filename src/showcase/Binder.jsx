@@ -113,7 +113,7 @@ function LeafTab({ tab, i, back, on, glow, onPick, hidden }) {
       transition={glow ? { duration: 0.6, delay: 0.15 + i * 0.25 } : { type: "spring", stiffness: 420, damping: 30 }}
       whileHover={{ y: -6 }}
       className="absolute -top-[30px] h-[46px] w-[29%] overflow-hidden rounded-t-[10px] px-1 pb-4 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:-top-[34px] sm:text-[0.72rem]"
-      style={{ ...pos, visibility: hidden ? "hidden" : "visible", rotateY: back ? 180 : 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", background: `${TAB_SHEEN}, ${tab.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
+      style={{ ...pos, visibility: hidden ? "hidden" : "visible", opacity: hidden ? 0 : 1, rotateY: back ? 180 : 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", background: `${TAB_SHEEN}, ${tab.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
     >
       {tab.short || tab.label}
       {glow && !back ? (
@@ -222,7 +222,7 @@ const DIAG_POCKET = "polygon(0 0, 50% 0, 86% 12%, 86% 100%, 0 100%)";
 /** Front of the cover: label card, imprint, diagonal pocket and heat-sealed seam. */
 function CoverFront({ onOpen, reduce, total, withCard, hidden }) {
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px]" style={{ ...PLASTIC, visibility: hidden ? "hidden" : "visible", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px]" style={{ ...PLASTIC, visibility: hidden ? "hidden" : "visible", opacity: hidden ? 0 : 1, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
       <div className="pointer-events-none absolute inset-0 z-30"><Holes /></div>
       <p className="absolute right-[5%] top-[32%] text-center text-[0.58rem] font-bold uppercase tracking-[0.2em] text-white/80">
         Bo B2B<br />
@@ -273,7 +273,7 @@ function CoverFront({ onOpen, reduce, total, withCard, hidden }) {
 /** Inside front cover: a pocket holding the Pursuit Lookbook card. */
 function CoverBack({ hidden }) {
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, visibility: hidden ? "hidden" : "visible", transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, visibility: hidden ? "hidden" : "visible", opacity: hidden ? 0 : 1, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
       <Holes side="right" />
       <p className="absolute inset-x-[10%] top-[8%] text-xs leading-relaxed text-white/70">
         Tap a tab or swipe a page to flip through the dividers.
@@ -293,7 +293,7 @@ function Face({ tab, back, onSwipe, hidden }) {
       className={`absolute inset-0 flex flex-col overflow-hidden bg-[#f7f5ef] pt-6 ${back ? "rounded-[14px] rounded-r-[6px] pl-6 pr-11 sm:pr-12" : "rounded-[14px] rounded-l-[6px] pl-11 pr-5 sm:pl-12 sm:pr-6"}`}
       style={{
         transform: back ? "rotateY(180deg)" : undefined,
-        visibility: hidden ? "hidden" : "visible",
+        visibility: hidden ? "hidden" : "visible", opacity: hidden ? 0 : 1,
         backfaceVisibility: "hidden",
         WebkitBackfaceVisibility: "hidden",
         touchAction: "pan-y",
@@ -391,9 +391,9 @@ export default function Binder() {
         {spread ? <div aria-hidden="true" /> : null}
 
         {/* Right column: three divider leaves stacked on the rings, the cover hinged on top. */}
-        <div className="relative aspect-[3/4]" style={{ transformStyle: "preserve-3d" }}>
+        <div className="relative aspect-[3/4]" style={{ transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d" }}>
 
-          <div id="binder-page" role="tablist" aria-label="Lookbook sections" className="absolute inset-0 z-10" style={{ transformStyle: "preserve-3d" }}>
+          <div id="binder-page" role="tablist" aria-label="Lookbook sections" className="absolute inset-0 z-10" style={{ transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d" }}>
             {BINDER_TABS.map((t, i) => {
               const turned = i < idx;
               // Leaves on the right stack lower-index on top; turned leaves on the left stack higher-index on top.
@@ -406,7 +406,7 @@ export default function Binder() {
                   key={t.id}
                   endBack={turned}
                   className="absolute inset-0"
-                  style={{ transformOrigin: "left center", transformStyle: "preserve-3d", zIndex: z, willChange: "transform", visibility: !spread && turned && !inMotion ? "hidden" : "visible" }}
+                  style={{ transformOrigin: "left center", transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d", zIndex: z, willChange: "transform", visibility: !spread && turned && !inMotion ? "hidden" : "visible" }}
                   initial={false}
                   animate={{ rotateY: turned ? -180 : 0, skewY: inMotion && !reduce ? [0, fwd ? -1.6 : 1.6, 0] : 0 }}
                   transition={{ duration: reduce ? 0 : 0.9, ease: TURN_EASE, delay }}
@@ -447,7 +447,7 @@ export default function Binder() {
             <Turnable
               endBack={open}
               className="absolute inset-0"
-              style={{ transformOrigin: "left center", transformStyle: "preserve-3d", willChange: "transform", zIndex: coverTop ? 60 : 5 }}
+              style={{ transformOrigin: "left center", transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d", willChange: "transform", zIndex: coverTop ? 60 : 5 }}
               initial={false}
               animate={open ? { rotateY: -180, skewY: reduce ? 0 : [0, -2.5, 0], opacity: spread ? 1 : [1, 1, 0] } : { rotateY: 0, skewY: 0, opacity: 1 }}
               transition={{ duration: reduce ? 0.01 : 1.05, ease: EASE, skewY: { duration: 1.05, times: [0, 0.45, 1] }, opacity: { duration: 1.05, times: [0, 0.8, 1] } }}
