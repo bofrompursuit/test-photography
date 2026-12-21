@@ -42,26 +42,35 @@ function useSpread() {
   return spread;
 }
 
-/** Punched holes with crescent die-cut slits, on the left edge of a sheet. */
-function Holes({ tone = "#0a0a0c" }) {
+// Holes and rings share these heights so every ring passes through a hole.
+const RING_Y = ["22%", "50%", "78%"];
+const HOLE_INSET = 18; // hole centre, px from the spine edge of a sheet
+
+/** Punched holes along the spine edge of a sheet (left on fronts, right on backs). */
+function Holes({ tone = "#0a0a0c", side = "left" }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex w-8 flex-col justify-around py-[14%]">
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="relative ml-2.5 block h-4 w-4">
-          <span className="absolute inset-0 rounded-full" style={{ background: tone, boxShadow: "inset 0 2px 3px rgba(0,0,0,0.7), 0 1px 0 rgba(255,255,255,0.3)" }} />
-          <span className="absolute -left-2 top-1/2 h-5 w-2.5 -translate-y-1/2 rounded-l-full border-l-2 border-black/35" />
-        </span>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {RING_Y.map((y) => (
+        <span
+          key={y}
+          className="absolute block h-[15px] w-[15px] -translate-y-1/2 rounded-full"
+          style={{ top: y, [side]: HOLE_INSET - 7.5, background: tone, boxShadow: "inset 0 2px 3px rgba(0,0,0,0.75), 0 1px 0 rgba(255,255,255,0.35)" }}
+        />
       ))}
     </div>
   );
 }
 
-/** Metal rings that show once the binder is open. */
+/** Metal rings, centred on the spine: each one runs from the left page's hole to the right page's hole. */
 function Rings({ className = "" }) {
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 z-30 flex flex-col justify-around py-[14%] ${className}`}>
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="block h-3.5 w-9 rounded-full" style={{ border: "3px solid", borderColor: "#eef0f3 #8d9199 #6b6f77 #b9bcc3", boxShadow: "0 3px 5px rgba(0,0,0,0.45)" }} />
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-0 ${className}`}>
+      {RING_Y.map((y) => (
+        <span
+          key={y}
+          className="absolute block h-[13px] -translate-y-1/2 rounded-full"
+          style={{ top: y, left: -(HOLE_INSET + 4), width: (HOLE_INSET + 4) * 2, border: "3px solid", borderColor: "#f1f3f6 #8d9199 #63676f #b9bcc3", boxShadow: "0 3px 5px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.6)" }}
+        />
       ))}
     </div>
   );
@@ -247,6 +256,7 @@ function CoverFront({ onOpen, reduce, total, withCard }) {
 function CoverBack() {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+      <Holes side="right" />
       <p className="absolute inset-x-[10%] top-[8%] text-xs leading-relaxed text-white/70">
         Tap a tab or swipe a page to flip through the dividers.
       </p>
@@ -273,7 +283,7 @@ function Face({ tab, back, onSwipe }) {
       }}
     >
       {back ? (
-        <div className="absolute inset-y-0 right-0 w-8 -scale-x-100"><Holes tone="#2a2a30" /></div>
+        <Holes tone="#2a2a30" side="right" />
       ) : (
         <Holes tone="#2a2a30" />
       )}
@@ -306,7 +316,7 @@ export default function Binder() {
     setOpen(true);
   };
   const keepScrolling = () => {
-    const el = document.getElementById("case-study-baseq");
+    const el = document.getElementById("case-studies");
     if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   const pick = (id) => goTo(BINDER_TABS.findIndex((t) => t.id === id));
@@ -386,7 +396,7 @@ export default function Binder() {
             </button>
           ) : null}
 
-          <Rings className="-left-[18px] z-[65]" />
+          <Rings className="z-[65]" />
 
           {(spread || !coverGone) && (
             <motion.div

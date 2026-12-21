@@ -1,4 +1,5 @@
 import Binder from "./Binder";
+import CaseStudies from "./CaseStudies";
 
 const BASEQ_FILE_ID = "1ebXqxCnAy3TL2BxvpFlVpVemqY1XsO9t";
 const BASEQ_VIEW_URL = `https://drive.google.com/file/d/${BASEQ_FILE_ID}/view?usp=sharing`;
@@ -93,9 +94,13 @@ export default function FeaturedShowcase() {
           <div className="px-[clamp(16px,4vw,56px)]"><Binder /></div>
         </div>
 
+        <CaseStudies
+          items={[
+            { id: "baseq", kicker: "Pursuit capstone · Team Quay", title: "Project BaseQ", poster: "/assets/poster/baseq-walkthrough.jpg", position: "left center", body: (
+<>
         {/* Case study: BaseQ, placed after Bo in Colla"BO"ration. */}
         {/* Phones: text then video, stacked. Desktop: text left, video right. */}
-        <div id="case-study-baseq" className="scroll-mt-24 px-[clamp(20px,5vw,56px)] py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
+        <div className="px-[clamp(20px,5vw,56px)] py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
           <div>
             <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
               Case Study: Project BaseQ
@@ -152,7 +157,10 @@ export default function FeaturedShowcase() {
             </div>
           </div>
         </div>
-
+</>
+            ) },
+            { id: "everytown", kicker: "AWS AI for Good · NYC winner", title: "Everytown: OCI Capacity Coach", poster: "/assets/poster/oci-capacity-coach.jpg", position: "center 20%", body: (
+<>
         {/* Case study: Everytown, placed after BaseQ. Same layout; the video is
             vertical (9:16), so it sits in a phone-width frame instead of a wide one. */}
         <div className="mx-[clamp(20px,5vw,56px)] border-t border-white/10 py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:items-center lg:gap-12">
@@ -218,7 +226,10 @@ export default function FeaturedShowcase() {
             </div>
           </div>
         </div>
-
+</>
+            ) },
+            { id: "ops", kicker: "Operations dashboard", title: "Ops Inventory", poster: "/assets/poster/ops-inventory.jpg", position: "left center", body: (
+<>
         {/* Case study: Ops Inventory, placed after Everytown. Text left, video right on desktop. */}
         <div className="mx-[clamp(20px,5vw,56px)] border-t border-white/10 py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
           <div>
@@ -274,6 +285,10 @@ export default function FeaturedShowcase() {
             </div>
           </div>
         </div>
+</>
+            ) },
+          ]}
+        />
       </div>
     </>
   );
