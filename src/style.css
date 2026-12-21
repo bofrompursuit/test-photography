@@ -712,3 +712,7 @@ video {
     column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
   }
 }
+
+/* Nav slides away while the Tech Lookbook binder is on screen; it comes back when you scroll past. */
+.site-header { transition: transform 0.35s ease, opacity 0.35s ease; }
+.nav-autohide .site-header { transform: translateY(-110%); opacity: 0; pointer-events: none; }

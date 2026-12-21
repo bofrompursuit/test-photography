@@ -124,21 +124,22 @@ function LeafTab({ tab, i, back, on, glow, onPick, hidden }) {
 }
 
 /** On the last page: the red and orange edge tabs peek out of the right edge. */
-function EndTabs({ onClose, onScroll }) {
-  const base = "pointer-events-auto absolute right-0 flex h-[40%] w-6 items-center sm:h-[27%] justify-center rounded-l-md text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:-right-[22px] sm:rounded-l-none sm:rounded-r-md";
+function EndTabs({ onClose, onScroll, inside }) {
+  const base = `pointer-events-auto absolute flex w-6 items-center justify-center text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${inside ? "right-0 h-[40%] rounded-l-md" : "-right-[22px] h-[27%] rounded-r-md"}`;
   const style = (c) => ({ writingMode: "vertical-rl", background: `${TAB_SHEEN}, ${c}`, boxShadow: "2px 3px 8px rgba(0,0,0,0.35)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" });
   return (
     <motion.div
-      className="pointer-events-none absolute inset-y-0 right-0 z-[66] w-6 sm:z-0"
+      className="pointer-events-none absolute inset-y-0 right-0 z-[66] w-6"
+      style={{ transform: "translateZ(2px)" }}
       initial={{ x: -22, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       exit={{ x: -22, opacity: 0 }}
       transition={{ duration: 0.45, delay: 0.5, ease: EASE }}
     >
-      <motion.button type="button" onClick={onClose} whileHover={{ x: 4 }} className={`${base} top-[6%] sm:top-[10%]`} style={style("#c4503f")}>
+      <motion.button type="button" onClick={onClose} whileHover={{ x: 4 }} className={`${base} ${inside ? "top-[8%]" : "top-[10%]"}`} style={style("#c4503f")}>
         Close the binder
       </motion.button>
-      <motion.button type="button" onClick={onScroll} whileHover={{ x: 4 }} className={`${base} top-[52%] sm:top-[62%]`} style={style("#c2842a")}>
+      <motion.button type="button" onClick={onScroll} whileHover={{ x: 4 }} className={`${base} ${inside ? "top-[54%]" : "top-[62%]"}`} style={style("#c2842a")}>
         Keep scrolling ↓
       </motion.button>
     </motion.div>
@@ -228,7 +229,7 @@ function CoverFront({ onOpen, reduce, total, withCard, hidden }) {
         <span className="tracking-[0.1em]">★★★★★</span>
       </p>
       {/* Phones: the Lookbook card peeks out of the front pocket */}
-      {withCard ? <div className="absolute left-[50%] top-0 h-[47%] w-[42%] overflow-hidden"><PocketCard small className="left-[19%] top-[81%] w-[71%]" /></div> : null}
+      
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[56%]" style={{ clipPath: DIAG_POCKET, background: "linear-gradient(180deg, rgba(232,60,42,0.97), rgba(205,40,28,0.97))", backgroundImage: `${NOISE}, linear-gradient(180deg, #e9442f, #cf2b1d)`, boxShadow: "inset 0 2px 0 rgba(255,255,255,0.35)" }} />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-[8%] z-10 h-[49.3%] w-[6%]" style={{ background: "repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 2px, rgba(0,0,0,0.12) 2px 4px), rgba(0,0,0,0.06)", boxShadow: "-1px 0 0 rgba(255,255,255,0.25), 1px 0 0 rgba(0,0,0,0.2)" }} />
@@ -317,6 +318,17 @@ function Face({ tab, back, onSwipe, hidden }) {
 export default function Binder() {
   const reduce = useReducedMotion();
   const spread = useSpread();
+  const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  const rootRef = useRef(null);
+
+  // Hide the site nav while the binder fills the screen.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || !("IntersectionObserver" in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle("nav-autohide", e.isIntersecting), { threshold: 0.45 });
+    io.observe(el);
+    return () => { io.disconnect(); document.documentElement.classList.remove("nav-autohide"); };
+  }, []);
   const N = BINDER_TABS.length;
   const [open, setOpen] = useState(false);
   const [coverTop, setCoverTop] = useState(true);
@@ -369,7 +381,7 @@ export default function Binder() {
   const hi = Math.max(moving.from, moving.to);
 
   return (
-    <div className="w-full overflow-x-clip pb-10 pt-12">
+    <div ref={rootRef} className="w-full overflow-x-clip pb-10 pt-12">
       <motion.div
         className={`binder-book relative mx-auto grid ${spread ? "max-w-[960px] grid-cols-2" : "max-w-[430px] grid-cols-1"}`}
         style={{ perspective: 2400 }}
@@ -380,9 +392,6 @@ export default function Binder() {
 
         {/* Right column: three divider leaves stacked on the rings, the cover hinged on top. */}
         <div className="relative aspect-[3/4]" style={{ transformStyle: "preserve-3d" }}>
-          <AnimatePresence>
-            {open && idx === N - 1 ? <EndTabs key="end" onClose={closeBinder} onScroll={keepScrolling} /> : null}
-          </AnimatePresence>
 
           <div id="binder-page" role="tablist" aria-label="Lookbook sections" className="absolute inset-0 z-10" style={{ transformStyle: "preserve-3d" }}>
             {BINDER_TABS.map((t, i) => {
@@ -430,6 +439,9 @@ export default function Binder() {
           ) : null}
 
           <Rings className="z-[65]" />
+          <AnimatePresence>
+            {open && idx === N - 1 ? <EndTabs key="end" inside={!spread || coarse} onClose={closeBinder} onScroll={keepScrolling} /> : null}
+          </AnimatePresence>
 
           {(spread || !coverGone) && (
             <Turnable
