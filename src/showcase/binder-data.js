@@ -14,7 +14,7 @@ export const BINDER_TABS = [
   {
     "id": "passion-projects",
     "label": "Passion Projects",
-    "color": "#f0614f",
+    "color": "#2f6fe4",
     "subtitle": "Personal Apps, Digital Experiences & Side Projects",
     "items": [
       {
@@ -150,7 +150,7 @@ export const BINDER_TABS = [
   {
     "id": "b2b-builds",
     "label": "B2B Builds",
-    "color": "#3b82f6",
+    "color": "#1ea54a",
     "subtitle": "Technical Solutions & AI Production Tools",
     "items": [
       {
@@ -280,7 +280,7 @@ export const BINDER_TABS = [
     "id": "partners-collaboration",
     "label": "Partners & Collaboration",
     "short": "Partners & Collab",
-    "color": "#f59e0b",
+    "color": "#7c3aed",
     "subtitle": "Featured Teamwork, Award-Winning builds & Joint Ventures",
     "items": [
       {

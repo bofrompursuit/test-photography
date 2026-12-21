@@ -71,7 +71,7 @@ const TAB_LEFT = ["5%", "35.5%", "66%"];
 
 /** A leaf's tab. The front sits on the right-hand page; the back is the same tab, mirrored, once the leaf has turned. */
 function LeafTab({ tab, i, back, on, glow, onPick }) {
-  const pos = back ? { right: TAB_LEFT[i] } : { left: TAB_LEFT[i] };
+  const pos = { left: TAB_LEFT[i] };
   return (
     <motion.button
       type="button"
@@ -97,22 +97,22 @@ function LeafTab({ tab, i, back, on, glow, onPick }) {
   );
 }
 
-/** On the last page: two side tabs peek out of the right edge. */
+/** On the last page: the red and orange edge tabs peek out of the right edge. */
 function EndTabs({ onClose, onScroll }) {
-  const base = "pointer-events-auto flex h-[47%] w-7 items-center justify-center rounded-l-lg text-[0.62rem] font-bold uppercase tracking-[0.08em] sm:h-[34%] sm:rounded-l-none sm:rounded-r-lg sm:text-[0.68rem] sm:tracking-[0.14em] text-white shadow-[2px_4px_10px_rgba(0,0,0,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-8";
-  const text = { writingMode: "vertical-rl" };
+  const base = "pointer-events-auto absolute right-0 flex h-[40%] w-6 items-center sm:h-[27%] justify-center rounded-l-md text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:-right-[22px] sm:rounded-l-none sm:rounded-r-md";
+  const style = (c) => ({ writingMode: "vertical-rl", background: `${TAB_SHEEN}, ${c}`, boxShadow: "2px 3px 8px rgba(0,0,0,0.35)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" });
   return (
     <motion.div
-      className="pointer-events-none absolute right-0 top-[9%] z-[66] flex h-[82%] sm:top-[14%] sm:h-[66%] sm:z-0 flex-col justify-between sm:-right-8"
-      initial={{ x: -24, opacity: 0 }}
+      className="pointer-events-none absolute inset-y-0 right-0 z-[66] w-6 sm:z-0"
+      initial={{ x: -22, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      exit={{ x: -24, opacity: 0 }}
+      exit={{ x: -22, opacity: 0 }}
       transition={{ duration: 0.45, delay: 0.5, ease: EASE }}
     >
-      <motion.button type="button" onClick={onClose} whileHover={{ x: 4 }} className={base} style={{ ...text, background: `${TAB_SHEEN}, #6b7280` }}>
+      <motion.button type="button" onClick={onClose} whileHover={{ x: 4 }} className={`${base} top-[6%] sm:top-[10%]`} style={style("#c4503f")}>
         Close the binder
       </motion.button>
-      <motion.button type="button" onClick={onScroll} whileHover={{ x: 4 }} className={base} style={{ ...text, background: `${TAB_SHEEN}, #1ea54a` }}>
+      <motion.button type="button" onClick={onScroll} whileHover={{ x: 4 }} className={`${base} top-[52%] sm:top-[62%]`} style={style("#c2842a")}>
         Keep scrolling ↓
       </motion.button>
     </motion.div>
@@ -342,7 +342,6 @@ export default function Binder() {
 
         {/* Right column: three divider leaves stacked on the rings, the cover hinged on top. */}
         <div className="relative aspect-[3/4]" style={{ transformStyle: "preserve-3d" }}>
-          {idx < N - 1 || !open ? <EdgeTabs onPick={pick} /> : null}
           <AnimatePresence>
             {open && idx === N - 1 ? <EndTabs key="end" onClose={closeBinder} onScroll={keepScrolling} /> : null}
           </AnimatePresence>
