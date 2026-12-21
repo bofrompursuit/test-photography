@@ -78,8 +78,8 @@ export default function FeaturedShowcase() {
   return (
     <>
       <div className="px-[clamp(20px,5vw,56px)] pt-[clamp(40px,6vh,76px)] text-center">
-        <h2 className="sr-only">
-          Tech Lookbook &amp; Services
+        <h2 className="text-[clamp(1.8rem,4vw,2.75rem)] font-semibold tracking-tight text-white">
+          Tech Lookbook
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-white/50">
           Building automated workflows and smart AI tools that optimize finance
@@ -90,7 +90,7 @@ export default function FeaturedShowcase() {
       <div className="pb-[clamp(24px,4vh,48px)]">
         {/* All three subsections in one panel, switched by tabs; nothing opens on top. */}
         <div className="mt-[clamp(24px,4vh,48px)]">
-          <div className="px-[clamp(16px,4vw,56px)]"><Binder lead={LOOKBOOK_LINK} /></div>
+          <div className="px-[clamp(16px,4vw,56px)]"><Binder mark={<PursuitMark className="h-3.5 w-auto" />} /></div>
         </div>
 
         {/* Case study: BaseQ, placed after Bo in Colla"BO"ration. */}
