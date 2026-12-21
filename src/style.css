@@ -672,20 +672,27 @@ video {
 }
 
 /* ---------- Intro video (below the hero) ---------- */
-.intro-video { text-align: center; }
+.intro-video { text-align: center; padding-bottom: 0; } /* the next section brings its own top space */
+/* Same type as the React section headers (Tech Lookbook, Stay in touch). */
 .intro-video__title {
-  margin: 0 auto 28px;
-  max-width: 28ch;
-  text-wrap: balance;
+  margin: 0;
   font-size: clamp(1.8rem, 4vw, 2.75rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.5;
   color: #fff;
+}
+.intro-video__lead {
+  margin: 12px auto 0;
+  max-width: 42rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.5);
 }
 .intro-video__frame {
   position: relative;
   max-width: 1040px;
-  margin: 0 auto;
+  margin: clamp(24px, 4vh, 48px) auto 0;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 20px;
