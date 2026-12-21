@@ -67,41 +67,55 @@ function Rings({ className = "" }) {
   );
 }
 
-function Tabs({ active, onPick, glow, open }) {
+const TAB_LEFT = ["5%", "35.5%", "66%"];
+
+/** A leaf's tab. The front sits on the right-hand page; the back is the same tab, mirrored, once the leaf has turned. */
+function LeafTab({ tab, i, back, on, glow, onPick }) {
+  const pos = back ? { right: TAB_LEFT[i] } : { left: TAB_LEFT[i] };
   return (
-    <div role="tablist" aria-label="Lookbook sections" className="absolute inset-x-[7%] -top-[30px] z-0 flex justify-between gap-1.5 sm:-top-[34px]">
-      {BINDER_TABS.map((t, i) => {
-        const on = open && active === t.id;
-        return (
-          <motion.button
-            key={t.id}
-            type="button"
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={on}
-            aria-controls="binder-page"
-            onClick={() => onPick(t.id)}
-            animate={{ y: on ? -5 : 0, filter: glow ? ["brightness(1)", "brightness(1.35)", "brightness(1)"] : "brightness(1)" }}
-            transition={glow ? { duration: 0.6, delay: 0.15 + i * 0.25 } : { type: "spring", stiffness: 420, damping: 30 }}
-            whileHover={{ y: -6 }}
-            className="relative h-[46px] w-[31%] overflow-hidden rounded-t-[10px] px-1 pb-4 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:h-[48px] sm:text-[0.72rem]"
-            style={{ background: `${TAB_SHEEN}, ${t.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", opacity: !open || on ? 1 : 0.85, textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
-          >
-            {t.short || t.label}
-            {glow && (
-              <motion.span
-                aria-hidden="true"
-                className="absolute inset-y-0 w-1/2 -skew-x-12"
-                style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)" }}
-                initial={{ left: "-60%" }}
-                animate={{ left: "120%" }}
-                transition={{ duration: 0.6, delay: 0.15 + i * 0.25 }}
-              />
-            )}
-          </motion.button>
-        );
-      })}
-    </div>
+    <motion.button
+      type="button"
+      role={back ? undefined : "tab"}
+      id={back ? undefined : `tab-${tab.id}`}
+      aria-selected={back ? undefined : on}
+      aria-controls={back ? undefined : "binder-page"}
+      aria-hidden={back ? "true" : undefined}
+      tabIndex={back ? -1 : 0}
+      onClick={() => onPick(tab.id)}
+      initial={false}
+      animate={{ y: on ? -5 : 0, filter: glow ? ["brightness(1)", "brightness(1.35)", "brightness(1)"] : "brightness(1)" }}
+      transition={glow ? { duration: 0.6, delay: 0.15 + i * 0.25 } : { type: "spring", stiffness: 420, damping: 30 }}
+      whileHover={{ y: -6 }}
+      className="absolute -top-[30px] h-[46px] w-[29%] overflow-hidden rounded-t-[10px] px-1 pb-4 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:-top-[34px] sm:text-[0.72rem]"
+      style={{ ...pos, rotateY: back ? 180 : 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", background: `${TAB_SHEEN}, ${tab.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
+    >
+      {tab.short || tab.label}
+      {glow && !back ? (
+        <motion.span aria-hidden="true" className="absolute inset-y-0 w-1/2 -skew-x-12" style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)" }} initial={{ left: "-60%" }} animate={{ left: "120%" }} transition={{ duration: 0.6, delay: 0.15 + i * 0.25 }} />
+      ) : null}
+    </motion.button>
+  );
+}
+
+/** On the last page: two side tabs peek out of the right edge. */
+function EndTabs({ onClose, onScroll }) {
+  const base = "pointer-events-auto flex h-[47%] w-7 items-center justify-center rounded-l-lg text-[0.62rem] font-bold uppercase tracking-[0.08em] sm:h-[34%] sm:rounded-l-none sm:rounded-r-lg sm:text-[0.68rem] sm:tracking-[0.14em] text-white shadow-[2px_4px_10px_rgba(0,0,0,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-8";
+  const text = { writingMode: "vertical-rl" };
+  return (
+    <motion.div
+      className="pointer-events-none absolute right-0 top-[9%] z-[66] flex h-[82%] sm:top-[14%] sm:h-[66%] sm:z-0 flex-col justify-between sm:-right-8"
+      initial={{ x: -24, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      exit={{ x: -24, opacity: 0 }}
+      transition={{ duration: 0.45, delay: 0.5, ease: EASE }}
+    >
+      <motion.button type="button" onClick={onClose} whileHover={{ x: 4 }} className={base} style={{ ...text, background: `${TAB_SHEEN}, #6b7280` }}>
+        Close the binder
+      </motion.button>
+      <motion.button type="button" onClick={onScroll} whileHover={{ x: 4 }} className={base} style={{ ...text, background: `${TAB_SHEEN}, #1ea54a` }}>
+        Keep scrolling ↓
+      </motion.button>
+    </motion.div>
   );
 }
 
@@ -119,7 +133,6 @@ function EdgeTabs({ onPick }) {
 function Item({ item, color }) {
   return (
     <li className="flex gap-3 border-b border-dashed border-black/10 py-3 last:border-0">
-      <span className="mt-2 h-2 w-2 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />
       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg ring-1 ring-black/10">
         <ShowcaseImage src={item.image} gradient={item.gradient} alt="" />
       </div>
@@ -152,27 +165,27 @@ function TabHeader({ tab, light }) {
 const TURN_EASE = [0.45, 0.05, 0.2, 1];
 const LOOKBOOK_URL = "https://lookbook.pursuit.org/people/bo-moldenhauer";
 
-/** The Pursuit Lookbook card, tucked into a pocket: lifts out on hover, opens the Lookbook on click. */
-function PocketCard({ mark, small, className = "", style }) {
+/** The Pursuit Lookbook card (Bo's photo card), tucked into a pocket: lifts out on hover, opens the Lookbook on click. */
+function PocketCard({ small, className = "", style }) {
   return (
     <motion.a
       href={LOOKBOOK_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Pursuit Lookbook (opens in a new tab)"
+      aria-label="Open Bo's Pursuit Lookbook profile (opens in a new tab)"
       initial={false}
-      whileHover={{ y: small ? -10 : -26, rotate: 0 }}
-      whileTap={{ y: small ? -14 : -34 }}
+      whileHover={{ y: small ? -12 : -30, rotate: 0 }}
+      whileTap={{ y: small ? -16 : -38 }}
       transition={{ type: "spring", stiffness: 300, damping: 22 }}
-      className={`absolute flex flex-col rounded-[8px] bg-white text-left text-[#17171c] shadow-[0_8px_18px_rgba(0,0,0,0.35)] ring-1 ring-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${small ? "p-2" : "p-4"} ${className}`}
+      className={`absolute block aspect-[900/571] overflow-hidden rounded-[10px] shadow-[0_8px_18px_rgba(0,0,0,0.4)] ring-1 ring-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${className}`}
       style={{ rotate: -5, ...style }}
     >
-      <span className={`flex items-center gap-1.5 font-bold ${small ? "text-[0.6rem]" : "text-sm"}`}>
-        <span className="text-black">{mark}</span>
-        Pursuit Lookbook
-      </span>
-      <span className={`mt-1 text-black/55 ${small ? "text-[0.5rem]" : "text-xs"}`}>Bo Moldenhauer · profile</span>
-      {!small ? <span className="mt-3 text-xs font-semibold text-[#0D3DD9]">Open the Lookbook ↗</span> : null}
+      <img src="/assets/img/lookbook-card.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" decoding="async" />
+      {!small ? (
+        <span className="absolute left-[6%] top-[7%] inline-flex items-center gap-1 rounded-full bg-[#123f2a]/90 px-2.5 py-1 text-[0.7rem] font-semibold text-white shadow">
+          Open the Lookbook <span aria-hidden="true">↗</span>
+        </span>
+      ) : null}
     </motion.a>
   );
 }
@@ -180,7 +193,7 @@ function PocketCard({ mark, small, className = "", style }) {
 const DIAG_POCKET = "polygon(0 0, 50% 0, 86% 12%, 86% 100%, 0 100%)";
 
 /** Front of the cover: label card, imprint, diagonal pocket and heat-sealed seam. */
-function CoverFront({ onOpen, reduce, total, mark, withCard }) {
+function CoverFront({ onOpen, reduce, total, withCard }) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px]" style={{ ...PLASTIC, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
       <div className="pointer-events-none absolute inset-0 z-30"><Holes /></div>
@@ -189,7 +202,7 @@ function CoverFront({ onOpen, reduce, total, mark, withCard }) {
         <span className="tracking-[0.1em]">★★★★★</span>
       </p>
       {/* Phones: the Lookbook card peeks out of the front pocket */}
-      {withCard ? <PocketCard mark={mark} small className="left-[64%] top-[40%] z-0 w-[22%]" /> : null}
+      {withCard ? <PocketCard small className="left-[58%] top-[38%] z-0 w-[30%]" /> : null}
 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[56%]" style={{ clipPath: DIAG_POCKET, background: "linear-gradient(180deg, rgba(232,60,42,0.97), rgba(205,40,28,0.97))", backgroundImage: `${NOISE}, linear-gradient(180deg, #e9442f, #cf2b1d)`, boxShadow: "inset 0 2px 0 rgba(255,255,255,0.35)" }} />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-[8%] z-10 h-[49.3%] w-[6%]" style={{ background: "repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 2px, rgba(0,0,0,0.12) 2px 4px), rgba(0,0,0,0.06)", boxShadow: "-1px 0 0 rgba(255,255,255,0.25), 1px 0 0 rgba(0,0,0,0.2)" }} />
@@ -231,13 +244,13 @@ function CoverFront({ onOpen, reduce, total, mark, withCard }) {
 }
 
 /** Inside front cover: a pocket holding the Pursuit Lookbook card. */
-function CoverBack({ mark }) {
+function CoverBack() {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
       <p className="absolute inset-x-[10%] top-[8%] text-xs leading-relaxed text-white/70">
         Tap a tab or swipe a page to flip through the dividers.
       </p>
-      <PocketCard mark={mark} className="left-[16%] top-[44%] w-[60%]" />
+      <PocketCard className="left-[14%] top-[36%] w-[64%]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%]" style={{ clipPath: "polygon(0 12%, 50% 0, 100% 0, 100% 100%, 0 100%)", backgroundImage: `${NOISE}, linear-gradient(180deg, #c92a1c, #a91d15)`, boxShadow: "inset 0 2px 0 rgba(255,255,255,0.3)" }} />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[8%] h-[39%] w-[6%]" style={{ background: "repeating-linear-gradient(180deg, rgba(255,255,255,0.2) 0 2px, rgba(0,0,0,0.12) 2px 4px)" }} />
     </div>
@@ -273,7 +286,7 @@ function Face({ tab, back, onSwipe }) {
   );
 }
 
-export default function Binder({ mark }) {
+export default function Binder() {
   const reduce = useReducedMotion();
   const spread = useSpread();
   const N = BINDER_TABS.length;
@@ -291,6 +304,10 @@ export default function Binder({ mark }) {
     setMoving({ from: idx, to: n });
     setIdx(n);
     setOpen(true);
+  };
+  const keepScrolling = () => {
+    const el = document.getElementById("case-study-baseq");
+    if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   const pick = (id) => goTo(BINDER_TABS.findIndex((t) => t.id === id));
   const closeBinder = () => { setMoving({ from: idx, to: 0 }); setIdx(0); setCoverTop(true); setCoverGone(false); setOpen(false); };
@@ -325,10 +342,12 @@ export default function Binder({ mark }) {
 
         {/* Right column: three divider leaves stacked on the rings, the cover hinged on top. */}
         <div className="relative aspect-[3/4]" style={{ transformStyle: "preserve-3d" }}>
-          <Tabs active={active} onPick={pick} glow={glow} open={open} />
-          <EdgeTabs onPick={pick} />
+          {idx < N - 1 || !open ? <EdgeTabs onPick={pick} /> : null}
+          <AnimatePresence>
+            {open && idx === N - 1 ? <EndTabs key="end" onClose={closeBinder} onScroll={keepScrolling} /> : null}
+          </AnimatePresence>
 
-          <div id="binder-page" role="tabpanel" aria-labelledby={`tab-${active}`} className="absolute inset-0 z-10" style={{ transformStyle: "preserve-3d" }}>
+          <div id="binder-page" role="tablist" aria-label="Lookbook sections" className="absolute inset-0 z-10" style={{ transformStyle: "preserve-3d" }}>
             {BINDER_TABS.map((t, i) => {
               const turned = i < idx;
               // Leaves on the right stack lower-index on top; turned leaves on the left stack higher-index on top.
@@ -345,8 +364,10 @@ export default function Binder({ mark }) {
                   animate={{ rotateY: turned ? -180 : 0, skewY: inMotion && !reduce ? [0, fwd ? -1.6 : 1.6, 0] : 0 }}
                   transition={{ duration: reduce ? 0 : 0.9, ease: TURN_EASE, delay }}
                   onAnimationComplete={() => { if (i === (fwd ? hi - 1 : lo)) setMoving({ from: idx, to: idx }); }}
-                  aria-hidden={i !== idx ? "true" : undefined}
+                  
                 >
+                  <LeafTab tab={t} i={i} on={open && i === idx} glow={glow} onPick={pick} />
+                  <LeafTab tab={t} i={i} back on={false} glow={false} onPick={pick} />
                   <Face tab={t} onSwipe={(d) => goTo(idx + d)} />
                   <Face tab={t} back onSwipe={(d) => goTo(idx + d)} />
                 </motion.div>
@@ -366,7 +387,7 @@ export default function Binder({ mark }) {
             </button>
           ) : null}
 
-          {open ? <Rings className="-left-[18px] z-[65]" /> : null}
+          <Rings className="-left-[18px] z-[65]" />
 
           {(spread || !coverGone) && (
             <motion.div
@@ -378,8 +399,8 @@ export default function Binder({ mark }) {
               onAnimationComplete={() => { if (open) { setCoverTop(false); if (!spread) setCoverGone(true); } }}
               aria-hidden={open && !spread ? "true" : undefined}
             >
-              <CoverFront onOpen={() => goTo(0)} reduce={reduce} total={total} mark={mark} withCard={!spread} />
-              <CoverBack mark={mark} />
+              <CoverFront onOpen={() => goTo(0)} reduce={reduce} total={total} withCard={!spread} />
+              <CoverBack />
             </motion.div>
           )}
         </div>

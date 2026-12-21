@@ -90,12 +90,12 @@ export default function FeaturedShowcase() {
       <div className="pb-[clamp(24px,4vh,48px)]">
         {/* All three subsections in one panel, switched by tabs; nothing opens on top. */}
         <div className="mt-[clamp(24px,4vh,48px)]">
-          <div className="px-[clamp(16px,4vw,56px)]"><Binder mark={<PursuitMark className="h-3.5 w-auto" />} /></div>
+          <div className="px-[clamp(16px,4vw,56px)]"><Binder /></div>
         </div>
 
         {/* Case study: BaseQ, placed after Bo in Colla"BO"ration. */}
         {/* Phones: text then video, stacked. Desktop: text left, video right. */}
-        <div className="px-[clamp(20px,5vw,56px)] py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
+        <div id="case-study-baseq" className="scroll-mt-24 px-[clamp(20px,5vw,56px)] py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
           <div>
             <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
               Case Study: Project BaseQ
