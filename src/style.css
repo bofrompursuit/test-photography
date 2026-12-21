@@ -712,7 +712,3 @@ video {
     column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
   }
 }
-/* Folded cover screen (narrow phones): the closed cover runs edge to edge. */
-@media (max-width: 430px) {
-  .binder-book { margin-inline: -12px; }
-}
