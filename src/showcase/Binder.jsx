@@ -30,6 +30,21 @@ const INSIDE = {
 };
 const TAB_SHEEN = "linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.08) 45%, rgba(0,0,0,0.06))";
 
+const TURN = { duration: 0.75, ease: [0.45, 0.05, 0.2, 1] };
+// d > 0: the old sheet turns over the rings, the new one waits underneath. d < 0: the new sheet turns back down on top.
+const SHEET = {
+  enter: (d) => (d > 0 ? { rotateY: 0, zIndex: 1 } : { rotateY: -180, zIndex: 2 }),
+  center: (d) => ({ rotateY: 0, opacity: 1, skewY: d < 0 ? [0, 1.5, 0] : 0, zIndex: d < 0 ? 2 : 1, transition: TURN }),
+  exit: (d) => (d > 0 ? { rotateY: -180, skewY: [0, -1.5, 0], zIndex: 2, transition: TURN } : { rotateY: 0, zIndex: 1, transition: { duration: TURN.duration } }),
+  still: { rotateY: 0, opacity: 0, transition: { duration: 0.15 } },
+};
+const SHADE = {
+  enter: (d) => ({ opacity: d < 0 ? 0.9 : 0 }),
+  center: { opacity: 0, transition: TURN },
+  exit: (d) => ({ opacity: d > 0 ? 0.9 : 0, transition: TURN }),
+  still: { opacity: 0 },
+};
+
 function useSpread() {
   const get = () => typeof window !== "undefined" && window.matchMedia(SPREAD_QUERY).matches;
   const [spread, setSpread] = useState(get);
@@ -69,7 +84,7 @@ function Rings({ className = "" }) {
 
 function Tabs({ active, onPick, glow, open }) {
   return (
-    <div role="tablist" aria-label="Lookbook sections" className="absolute inset-x-[7%] -top-[34px] z-30 flex justify-between gap-1.5 sm:-top-[38px]">
+    <div role="tablist" aria-label="Lookbook sections" className="absolute inset-x-[7%] -top-[30px] z-0 flex justify-between gap-1.5 sm:-top-[34px]">
       {BINDER_TABS.map((t, i) => {
         const on = open && active === t.id;
         return (
@@ -81,10 +96,10 @@ function Tabs({ active, onPick, glow, open }) {
             aria-selected={on}
             aria-controls="binder-page"
             onClick={() => onPick(t.id)}
-            animate={{ y: on ? -4 : 0, filter: glow ? ["brightness(1)", "brightness(1.35)", "brightness(1)"] : "brightness(1)" }}
+            animate={{ y: on ? -5 : 0, filter: glow ? ["brightness(1)", "brightness(1.35)", "brightness(1)"] : "brightness(1)" }}
             transition={glow ? { duration: 0.6, delay: 0.15 + i * 0.25 } : { type: "spring", stiffness: 420, damping: 30 }}
             whileHover={{ y: -6 }}
-            className="relative h-[44px] w-[31%] overflow-hidden rounded-t-[10px] px-1 pb-3 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:h-[48px] sm:text-[0.72rem]"
+            className="relative h-[46px] w-[31%] overflow-hidden rounded-t-[10px] px-1 pb-4 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:h-[48px] sm:text-[0.72rem]"
             style={{ background: `${TAB_SHEEN}, ${t.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", opacity: !open || on ? 1 : 0.85, textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
           >
             {t.short || t.label}
@@ -136,7 +151,7 @@ function Item({ item, color }) {
   );
 }
 
-function TabHeader({ tab, onClose, light }) {
+function TabHeader({ tab, light }) {
   return (
     <div>
       <span className="inline-block rounded-full px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white" style={{ background: tab.color }}>
@@ -144,11 +159,6 @@ function TabHeader({ tab, onClose, light }) {
       </span>
       <h3 className={`mt-2 text-2xl font-semibold tracking-tight ${light ? "text-white" : "text-[#17171c]"}`}>{tab.label}</h3>
       <p className={`mt-1 text-sm leading-snug ${light ? "text-white/75" : "text-black/55"}`}>{tab.subtitle}</p>
-      {onClose ? (
-        <button type="button" onClick={onClose} className={`mt-2 text-xs font-semibold underline-offset-4 hover:underline ${light ? "text-white/80" : "text-black/50"}`}>
-          Close the binder
-        </button>
-      ) : null}
     </div>
   );
 }
@@ -158,7 +168,6 @@ function CoverFront({ onOpen, reduce, total }) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px]" style={{ ...PLASTIC, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
       <Holes />
-      <p className="absolute left-[11%] top-[3.5%] text-sm font-semibold italic tracking-tight text-white/85">Bo.</p>
       <p className="absolute right-[5%] top-[40%] text-center text-[0.58rem] font-bold uppercase tracking-[0.2em] text-white/80">
         Bo B2B<br />
         <span className="tracking-[0.1em]">★★★★★</span>
@@ -210,7 +219,7 @@ function CoverBack({ tab, onClose }) {
   return (
     <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
       <div className="absolute inset-x-[10%] top-[8%]">
-        <TabHeader tab={tab} onClose={onClose} light />
+        <TabHeader tab={tab} light />
         <p className="mt-6 max-w-[16rem] text-xs leading-relaxed text-white/65">Tap a tab or swipe the page to flip between dividers.</p>
       </div>
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[44%]" style={{ clipPath: "polygon(0 12%, 50% 0, 100% 0, 100% 100%, 0 100%)", background: "linear-gradient(180deg, rgba(255,255,255,0.14), rgba(0,0,0,0.12))", boxShadow: "inset 0 2px 0 rgba(255,255,255,0.25)" }} />
@@ -248,6 +257,13 @@ export default function Binder({ lead }) {
 
   useEffect(() => {
     if (!open) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") closeBinder(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
     setGlow(true);
     const t = setTimeout(() => setGlow(false), 1300);
     return () => clearTimeout(t);
@@ -271,33 +287,43 @@ export default function Binder({ lead }) {
           <Tabs active={active} onPick={pick} glow={glow} open={open} />
           <EdgeTabs onPick={pick} />
 
-          <div
-            id="binder-page"
-            role="tabpanel"
-            aria-labelledby={`tab-${active}`}
-            className="absolute inset-0 overflow-hidden rounded-[14px] rounded-l-[6px] bg-[#f7f5ef] shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)]"
-            style={{ backgroundImage: `${NOISE}, linear-gradient(90deg, rgba(0,0,0,0.18), transparent 7%)`, perspective: 1600 }}
-          >
-            <Holes tone="#2a2a30" />
-            <AnimatePresence mode="wait" initial={false}>
+          {/* Divider sheets: the top sheet turns over on the rings (forward) or the previous one turns back down. */}
+          <div id="binder-page" role="tabpanel" aria-labelledby={`tab-${active}`} className="absolute inset-0 z-10" style={{ perspective: 1800 }}>
+            <AnimatePresence initial={false} custom={dir}>
               <motion.div
                 key={active}
-                initial={reduce ? { opacity: 0 } : { rotateY: dir > 0 ? 70 : -70, opacity: 0 }}
-                animate={{ rotateY: 0, opacity: 1 }}
-                exit={reduce ? { opacity: 0 } : { rotateY: dir > 0 ? -70 : 70, opacity: 0 }}
-                transition={{ duration: 0.32, ease: EASE }}
-                style={{ transformOrigin: "left center", touchAction: "pan-y" }}
+                custom={dir}
+                variants={SHEET}
+                initial={reduce ? "still" : "enter"}
+                animate="center"
+                exit={reduce ? "still" : "exit"}
+                style={{ transformOrigin: "left center", touchAction: "pan-y", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", backgroundImage: `${NOISE}, linear-gradient(90deg, rgba(0,0,0,0.18), transparent 7%)`, willChange: "transform" }}
                 onPanEnd={(_, info) => { if (Math.abs(info.offset.x) > 60 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) step(info.offset.x < 0 ? 1 : -1); }}
-                className="absolute inset-0 flex flex-col pl-11 pr-5 pt-6 sm:pl-12 sm:pr-6"
+                className="absolute inset-0 flex flex-col overflow-hidden rounded-[14px] rounded-l-[6px] bg-[#f7f5ef] pl-11 pr-5 pt-6 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)] sm:pl-12 sm:pr-6"
               >
+                <Holes tone="#2a2a30" />
                 <div className="absolute inset-y-0 left-8 w-px bg-[#e66]/40" aria-hidden="true" />
-                {!spread ? <div className="pb-2"><TabHeader tab={tab} onClose={open ? closeBinder : null} /></div> : null}
+                {!spread ? <div className="pb-2 pr-8"><TabHeader tab={tab} /></div> : null}
                 <ul className="-mr-2 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4 pr-2" aria-label={`${tab.label} builds`}>
                   {tab.items.map((it) => <Item key={it.title} item={it} color={tab.color} />)}
                 </ul>
+                {/* Shading that deepens as the sheet lifts off the stack */}
+                <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0" variants={SHADE} custom={dir} initial={reduce ? "still" : "enter"} animate="center" exit={reduce ? "still" : "exit"} style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.35), rgba(0,0,0,0.05) 60%, rgba(255,255,255,0.25))" }} />
               </motion.div>
             </AnimatePresence>
           </div>
+
+          {open ? (
+            <button
+              type="button"
+              onClick={closeBinder}
+              aria-label="Close the binder"
+              title="Close the binder"
+              className="absolute right-2.5 top-2.5 z-40 grid h-7 w-7 place-items-center rounded-full bg-black/[0.06] text-sm leading-none text-black/45 transition-colors hover:bg-black/15 hover:text-black/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/40"
+            >
+              ✕
+            </button>
+          ) : null}
 
           {open ? <Rings className="-left-[18px]" /> : null}
 
