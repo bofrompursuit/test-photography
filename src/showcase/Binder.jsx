@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { BINDER_TABS } from "./binder-data";
 import ShowcaseImage from "./ShowcaseImage";
 
@@ -38,6 +38,10 @@ const TAB_SHEEN = "linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,
  * several frames where neither side was drawn, which read as a flicker.
  * Visibility is set on each side's wrapper (children must not force `visibility: visible`), plus opacity 0, so iOS
  * Safari can't show a back face through either.
+ * Each sheet is its own flat 3D object with its own perspective (transformPerspective), never part of a shared
+ * preserve-3d scene: in a shared scene WebKit depth-sorts the coplanar sheets and ignores z-index, so they z-fight
+ * and flicker through the sheet that is turning (and through the rings). Kept flat, z-index decides the stacking.
+ * The back side is mirrored with scaleX(-1), not rotateY(180deg), so no backface-visibility is needed.
  */
 function Turnable({ endBack, front: frontNode, back: backNode, style, ...props }) {
   const rotateY = useMotionValue(endBack ? -180 : 0);
@@ -50,11 +54,13 @@ function Turnable({ endBack, front: frontNode, back: backNode, style, ...props }
     visibility: useTransform(rotateY, (r) => (showFront(r) ? "hidden" : "inherit")),
     opacity: useTransform(rotateY, (r) => (showFront(r) ? 0 : 1)),
   };
-  const side = (s) => ({ ...s, transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d" });
+  // Light falls off as the sheet tilts toward edge-on; darkest at 90°, toward the free edge.
+  const shade = useTransform(rotateY, (r) => Math.sin((Math.abs(r) * Math.PI) / 180) * 0.45);
   return (
-    <motion.div {...props} style={{ ...style, rotateY }}>
-      <motion.div className="absolute inset-0" style={side(frontStyle)}>{frontNode}</motion.div>
-      {backNode ? <motion.div className="absolute inset-0" style={side(backStyle)}>{backNode}</motion.div> : null}
+    <motion.div {...props} style={{ ...style, rotateY, transformPerspective: 1800 }}>
+      <motion.div className="absolute inset-0" style={frontStyle}>{frontNode}</motion.div>
+      {backNode ? <motion.div className="absolute inset-0" style={backStyle}>{backNode}</motion.div> : null}
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[80] rounded-[14px]" style={{ opacity: shade, background: "linear-gradient(90deg, rgba(0,0,0,0.05), rgba(0,0,0,0.55))" }} />
     </motion.div>
   );
 }
@@ -125,7 +131,7 @@ function LeafTab({ tab, i, back, on, glow, onPick, hidden }) {
       transition={glow ? { duration: 0.6, delay: 0.15 + i * 0.25 } : { type: "spring", stiffness: 420, damping: 30 }}
       whileHover={{ y: -6 }}
       className="absolute -top-[30px] h-[46px] w-[29%] overflow-hidden rounded-t-[10px] px-1 pb-4 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:-top-[34px] sm:text-[0.72rem]"
-      style={{ ...pos, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, rotateY: back ? 180 : 0, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", background: `${TAB_SHEEN}, ${tab.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
+      style={{ ...pos, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, scaleX: back ? -1 : 1, background: `${TAB_SHEEN}, ${tab.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
     >
       {tab.short || tab.label}
       {glow && !back ? (
@@ -135,26 +141,37 @@ function LeafTab({ tab, i, back, on, glow, onPick, hidden }) {
   );
 }
 
-/** On the last page: the red and orange edge tabs peek out of the right edge. */
-function EndTabs({ onClose, onScroll, inside }) {
+/**
+ * The red and orange edge tabs, fixed to the right edge of the last page: they turn with it like any part of the sheet.
+ * Web (mouse): they always peek out past the right edge of the stack; their labels show only on the last page, and a
+ * click on a bare peeking tab turns to that page. Touch screens: they sit just inside the edge and show on the last page.
+ */
+function EndTabs({ onClose, onScroll, onPeek, inside, active }) {
   const base = `pointer-events-auto absolute flex w-6 items-center justify-center text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${inside ? "right-0 h-[40%] rounded-l-md" : "-right-[22px] h-[27%] rounded-r-md"}`;
   const style = (c) => ({ writingMode: "vertical-rl", background: `${TAB_SHEEN}, ${c}`, boxShadow: "2px 3px 8px rgba(0,0,0,0.35)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" });
-  return (
-    <motion.div
-      className="pointer-events-none absolute inset-y-0 right-0 z-[66] w-6"
-      style={{ transform: "translateZ(2px)" }}
-      initial={{ x: -22, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      exit={{ x: -22, opacity: 0 }}
-      transition={{ duration: 0.45, delay: 0.5, ease: EASE }}
+  const tab = (label, color, pos, onPick) => (
+    <motion.button
+      type="button"
+      onClick={active ? onPick : onPeek}
+      tabIndex={active ? 0 : -1}
+      aria-hidden={active ? undefined : "true"}
+      initial={false}
+      animate={{ opacity: inside && !active ? 0 : 1 }}
+      transition={{ duration: 0.3, delay: active ? 0.4 : 0 }}
+      whileHover={{ x: inside ? -2 : 4 }}
+      className={`${base} ${pos}`}
+      style={{ ...style(color), pointerEvents: inside && !active ? "none" : "auto" }}
     >
-      <motion.button type="button" onClick={onClose} whileHover={{ x: 4 }} className={`${base} ${inside ? "top-[8%]" : "top-[10%]"}`} style={style("#c4503f")}>
-        Close the Lookbook
-      </motion.button>
-      <motion.button type="button" onClick={onScroll} whileHover={{ x: 4 }} className={`${base} ${inside ? "top-[54%]" : "top-[62%]"}`} style={style("#c2842a")}>
-        Keep scrolling ↓
-      </motion.button>
-    </motion.div>
+      <motion.span initial={false} animate={{ opacity: active ? 1 : 0 }} transition={{ duration: 0.35, delay: active ? 0.45 : 0 }}>
+        {label}
+      </motion.span>
+    </motion.button>
+  );
+  return (
+    <div className="pointer-events-none absolute inset-y-0 right-0 z-[66] w-6">
+      {tab("Close the Lookbook", "#c4503f", inside ? "top-[8%]" : "top-[10%]", onClose)}
+      {tab("Keep scrolling ↓", "#c2842a", inside ? "top-[54%]" : "top-[62%]", onScroll)}
+    </div>
   );
 }
 
@@ -204,37 +221,68 @@ function TabHeader({ tab, light }) {
 const TURN_EASE = [0.45, 0.05, 0.2, 1];
 const LOOKBOOK_URL = "https://lookbook.pursuit.org/people/bo-moldenhauer";
 
-/** The Pursuit Lookbook card (Bo's photo card), tucked into a pocket: lifts out on hover, opens the Lookbook on click. */
-function PocketCard({ small, className = "", style }) {
+/**
+ * The Pursuit Lookbook card (Bo's photo card), tucked into a pocket. A tap (or click) slides it out of the sleeve with a
+ * shine across it; tapping it again tucks it back. Only the "Open the Lookbook" button goes to the link.
+ */
+function PocketCard({ className = "" }) {
+  const [out, setOut] = useState(false);
+  const [shines, setShines] = useState(0);
+  const toggle = () => { setOut((o) => !o); if (!out) setShines((n) => n + 1); };
   return (
-    <motion.a
-      href={LOOKBOOK_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Open Bo's Pursuit Lookbook profile (opens in a new tab)"
+    <motion.div
       initial={false}
-      whileHover={{ y: small ? -12 : -30, rotate: 0 }}
-      whileTap={{ y: small ? -16 : -38 }}
-      transition={{ type: "spring", stiffness: 300, damping: 22 }}
-      className={`absolute block aspect-[900/571] overflow-hidden rounded-[10px] shadow-[0_8px_18px_rgba(0,0,0,0.4)] ring-1 ring-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${className}`}
-      style={{ rotate: -5, ...style }}
+      animate={{ y: out ? "-42%" : "0%", rotate: out ? 0 : -5 }}
+      whileHover={out ? undefined : { y: "-14%", rotate: -2 }}
+      transition={{ type: "spring", stiffness: 260, damping: 22 }}
+      className={`absolute aspect-[900/571] ${className}`}
     >
-      <img src="/assets/img/lookbook-card.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" decoding="async" />
-      {!small ? (
-        <span className="absolute left-[6%] top-[7%] inline-flex items-center gap-1 rounded-full bg-[#123f2a]/90 px-2.5 py-1 text-[0.7rem] font-semibold text-white shadow">
-          Open the Lookbook <span aria-hidden="true">↗</span>
-        </span>
-      ) : null}
-    </motion.a>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={out}
+        aria-label={out ? "Tuck the Lookbook card back into the pocket" : "Pull Bo's Pursuit Lookbook card out of the pocket"}
+        className="absolute inset-0 block overflow-hidden rounded-[10px] shadow-[0_8px_18px_rgba(0,0,0,0.4)] ring-1 ring-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        style={{ WebkitTapHighlightColor: "transparent" }}
+      >
+        <img src="/assets/img/lookbook-card.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" decoding="async" />
+        {/* Laminate gloss while the card is out, and one bright sweep each time it comes out */}
+        <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0" initial={false} animate={{ opacity: out ? 1 : 0 }} transition={{ duration: 0.4 }} style={{ background: "linear-gradient(125deg, rgba(255,255,255,0.28), transparent 38%, transparent 62%, rgba(255,255,255,0.12))" }} />
+        {shines ? (
+          <motion.span
+            key={shines}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-[-20%] w-[45%] -skew-x-[20deg]"
+            style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.85), transparent)", mixBlendMode: "screen" }}
+            initial={{ left: "-60%" }}
+            animate={{ left: "130%" }}
+            transition={{ duration: 0.85, delay: 0.3, ease: "easeInOut" }}
+          />
+        ) : null}
+      </button>
+      <a
+        href={LOOKBOOK_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open Bo's Pursuit Lookbook profile (opens in a new tab)"
+        className="absolute left-[6%] top-[7%] z-10 inline-flex items-center gap-1 rounded-full bg-[#123f2a]/90 px-2.5 py-1 text-[0.7rem] font-semibold text-white shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      >
+        Open the Lookbook <span aria-hidden="true">↗</span>
+      </a>
+    </motion.div>
   );
 }
 
 const DIAG_POCKET = "polygon(0 0, 50% 0, 86% 12%, 86% 100%, 0 100%)";
 
 /** Front of the cover: label card, imprint, diagonal pocket and heat-sealed seam. */
-function CoverFront({ onOpen, reduce, total, hidden, fill }) {
+function CoverFront({ onOpen, onSwipeOpen, reduce, total, hidden, fill }) {
   return (
-    <div className={`absolute inset-0 overflow-hidden ${fill ? "" : "rounded-[14px] rounded-l-[6px]"}`} style={{ ...PLASTIC, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+    <motion.div
+      onPanEnd={onSwipeOpen ? (_, info) => { if (info.offset.x < -50 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) onSwipeOpen(); } : undefined}
+      className={`absolute inset-0 overflow-hidden ${fill ? "" : "rounded-[14px] rounded-l-[6px]"}`}
+      style={{ ...PLASTIC, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, touchAction: "pan-y" }}
+    >
       <div className="pointer-events-none absolute inset-0 z-30"><Holes /></div>
       <p className="absolute right-[5%] top-[32%] text-center text-[0.58rem] font-bold uppercase tracking-[0.2em] text-white/80">
         Bo B2B<br />
@@ -280,14 +328,14 @@ function CoverFront({ onOpen, reduce, total, hidden, fill }) {
           <span className="relative">Tap to Open the Page →</span>
         </motion.button>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 /** Inside front cover: a pocket holding the Pursuit Lookbook card. */
 function CoverBack({ hidden }) {
   return (
-    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}>
+    <div className="absolute inset-0 overflow-hidden rounded-[14px] rounded-r-[6px]" style={{ ...INSIDE, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, transform: "scaleX(-1)" }}>
       <Holes side="right" />
       <p className="absolute inset-x-[10%] top-[8%] text-xs leading-relaxed text-white/70">
         Tap a tab or swipe a page to flip through the dividers.
@@ -300,16 +348,13 @@ function CoverBack({ hidden }) {
 }
 
 /** One side of a divider leaf. The back mirrors the front: holes and spine shade on the right. */
-function Face({ tab, back, onSwipe, hidden }) {
+function Face({ tab, back, hidden }) {
   return (
     <motion.div
-      onPanEnd={(_, info) => { if (Math.abs(info.offset.x) > 60 && Math.abs(info.offset.x) > Math.abs(info.offset.y)) onSwipe(info.offset.x < 0 ? 1 : -1); }}
       className={`absolute inset-0 flex flex-col overflow-hidden bg-[#f7f5ef] pt-6 ${back ? "rounded-[14px] rounded-r-[6px] pl-6 pr-11 sm:pr-12" : "rounded-[14px] rounded-l-[6px] pl-11 pr-5 sm:pl-12 sm:pr-6"}`}
       style={{
-        transform: back ? "rotateY(180deg)" : undefined,
+        transform: back ? "scaleX(-1)" : undefined,
         visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1,
-        backfaceVisibility: "hidden",
-        WebkitBackfaceVisibility: "hidden",
         touchAction: "pan-y",
         backgroundImage: `${NOISE}, linear-gradient(${back ? 270 : 90}deg, rgba(0,0,0,0.2), transparent 7%)`,
         boxShadow: "0 30px 60px -24px rgba(0,0,0,0.85)",
@@ -373,11 +418,15 @@ export default function Binder() {
   const [glow, setGlow] = useState(false);
   const [idx, setIdx] = useState(0);
   const [moving, setMoving] = useState({ from: 0, to: 0 });
+  // Closing: the divider leaves return to order with no animation; only the cover swings shut over them.
+  const [snap, setSnap] = useState(false);
   const active = BINDER_TABS[idx].id;
   const total = BINDER_TABS.reduce((n, t) => n + t.items.length, 0);
 
   const goTo = (n) => {
-    if (n < 0 || n >= N) return;
+    if (n < 0) { if (open) closeBinder(); return; }
+    if (n >= N) return;
+    setSnap(false);
     setMoving({ from: idx, to: n });
     setIdx(n);
     setOpen(true);
@@ -387,7 +436,7 @@ export default function Binder() {
     if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   const pick = (id) => goTo(BINDER_TABS.findIndex((t) => t.id === id));
-  const closeBinder = () => { setMoving({ from: idx, to: 0 }); setIdx(0); setCoverTop(true); setCoverGone(false); setOpen(false); };
+  const closeBinder = () => { setSnap(true); setMoving({ from: 0, to: 0 }); setIdx(0); setCoverTop(true); setCoverGone(false); setOpen(false); };
 
   useEffect(() => { if (spread) setCoverGone(false); }, [spread]);
 
@@ -430,9 +479,9 @@ export default function Binder() {
                 transition={{ duration: reduce ? 0.01 : 0.9, ease: EASE, opacity: { duration: reduce ? 0.01 : 0.9, times: [0, 1] } }}
                 onAnimationComplete={() => { if (splashOpening) endSplash(true); }}
               >
-                <CoverFront fill onOpen={() => setSplashOpening(true)} reduce={reduce} total={total} />
-                <Rings className="z-30" />
+                <CoverFront fill onOpen={() => setSplashOpening(true)} onSwipeOpen={() => setSplashOpening(true)} reduce={reduce} total={total} />
               </motion.div>
+              <Rings className="z-30" />
               <button
                 type="button"
                 onClick={() => endSplash(false)}
@@ -446,16 +495,23 @@ export default function Binder() {
         : null}
       <motion.div
         className={`binder-book relative mx-auto grid ${spread ? "max-w-[960px] grid-cols-2" : "max-w-[430px] grid-cols-1"}`}
-        style={{ perspective: 2400 }}
+        style={{ perspective: 2400, touchAction: "pan-y" }}
+        onPanEnd={(_, info) => {
+          const dx = info.offset.x;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(info.offset.y) * 1.2) return;
+          if (!open) { if (dx < 0) goTo(0); return; }
+          // Swipe left: next page. Swipe right: previous page; from the first page it swings the cover shut.
+          goTo(idx + (dx < 0 ? 1 : -1));
+        }}
         animate={{ x: spread && !open ? "-25%" : 0 }}
         transition={{ duration: reduce ? 0 : 0.9, ease: EASE }}
       >
         {spread ? <div aria-hidden="true" /> : null}
 
         {/* Right column: three divider leaves stacked on the rings, the cover hinged on top. */}
-        <div className="relative aspect-[3/4]" style={{ transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d" }}>
+        <div className="relative aspect-[3/4]">
 
-          <div id="binder-page" role="tablist" aria-label="Lookbook sections" className="absolute inset-0 z-10" style={{ transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d" }}>
+          <div id="binder-page" role="tablist" aria-label="Lookbook sections" className="absolute inset-0 z-10">
             {BINDER_TABS.map((t, i) => {
               const turned = i < idx;
               // Leaves on the right stack lower-index on top; turned leaves on the left stack higher-index on top.
@@ -468,21 +524,22 @@ export default function Binder() {
                   key={t.id}
                   endBack={turned}
                   className="absolute inset-0"
-                  style={{ transformOrigin: "left center", transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d", zIndex: z, willChange: "transform", visibility: !spread && turned && !inMotion ? "hidden" : "visible" }}
+                  style={{ transformOrigin: "left center", zIndex: z, willChange: "transform", visibility: !spread && turned && !inMotion ? "hidden" : "visible" }}
                   initial={false}
-                  animate={{ rotateY: turned ? -180 : 0, skewY: inMotion && !reduce ? [0, fwd ? -1.6 : 1.6, 0] : 0 }}
-                  transition={{ duration: reduce ? 0 : 0.9, ease: TURN_EASE, delay }}
+                  animate={{ rotateY: turned ? -180 : 0 }}
+                  transition={{ duration: reduce || snap ? 0 : 0.9, ease: TURN_EASE, delay }}
                   onAnimationComplete={() => { if (i === (fwd ? hi - 1 : lo)) setMoving({ from: idx, to: idx }); }}
                   front={
                     <>
                       <LeafTab tab={t} i={i} on={open && i === idx} glow={glow && !turned} onPick={pick} />
-                      <Face tab={t} onSwipe={(d) => goTo(idx + d)} />
+                      <Face tab={t} />
+                      {i === N - 1 ? <EndTabs inside={!spread || coarse} active={open && idx === N - 1 && moving.from === moving.to} onClose={closeBinder} onScroll={keepScrolling} onPeek={() => goTo(N - 1)} /> : null}
                     </>
                   }
                   back={
                     <>
                       <LeafTab tab={t} i={i} back on={false} glow={false} onPick={pick} />
-                      <Face tab={t} back onSwipe={(d) => goTo(idx + d)} />
+                      <Face tab={t} back />
                     </>
                   }
                 />
@@ -503,18 +560,16 @@ export default function Binder() {
           ) : null}
 
           <Rings className="z-[65]" />
-          <AnimatePresence>
-            {open && idx === N - 1 ? <EndTabs key="end" inside={!spread || coarse} onClose={closeBinder} onScroll={keepScrolling} /> : null}
-          </AnimatePresence>
 
           {(spread || !coverGone) && (
             <Turnable
               endBack={open}
               className="absolute inset-0"
-              style={{ transformOrigin: "left center", transformStyle: "preserve-3d", WebkitTransformStyle: "preserve-3d", willChange: "transform", zIndex: coverTop ? 60 : 5 }}
-              initial={false}
-              animate={open ? { rotateY: -180, skewY: reduce ? 0 : [0, -2.5, 0], opacity: spread ? 1 : [1, 1, 0] } : { rotateY: 0, skewY: 0, opacity: 1 }}
-              transition={{ duration: reduce ? 0.01 : 1.05, ease: EASE, skewY: { duration: 1.05, times: [0, 0.45, 1] }, opacity: { duration: 1.05, times: [0, 0.8, 1] } }}
+              style={{ transformOrigin: "left center", willChange: "transform", zIndex: coverTop ? 60 : 5 }}
+              // Phones unmount the cover once it is open; on close it comes back from the open position and swings shut.
+              initial={snap && !spread ? { rotateY: -180, opacity: 0 } : false}
+              animate={open ? { rotateY: -180, opacity: spread ? 1 : [1, 1, 0] } : { rotateY: 0, opacity: spread ? 1 : [0, 1, 1] }}
+              transition={{ duration: reduce ? 0.01 : 1.05, ease: EASE, opacity: { duration: reduce ? 0.01 : 1.05, times: open ? [0, 0.8, 1] : [0, 0.2, 1] } }}
               onAnimationComplete={() => { if (open) { setCoverTop(false); if (!spread) setCoverGone(true); } }}
               aria-hidden={open && !spread ? "true" : undefined}
               front={<CoverFront onOpen={() => goTo(0)} reduce={reduce || open} total={total} />}
