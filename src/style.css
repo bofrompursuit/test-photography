@@ -716,3 +716,28 @@ video {
 /* Nav slides away while the Tech Lookbook binder is on screen; it comes back when you scroll past. */
 .site-header { transition: transform 0.35s ease, opacity 0.35s ease; }
 .nav-autohide .site-header { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+
+/* ---------- Tech Lookbook: festive (Christmas Builds) tab ---------- */
+/* Christmas-red surface with a slow light sweep, and warm gold lettering with its own shimmer. */
+.festive-surface {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 45%, rgba(0, 0, 0, 0.12)),
+    linear-gradient(110deg, #8f0b1f 0%, #c8102e 35%, #ef4a5d 50%, #c8102e 65%, #8f0b1f 100%);
+  background-size: 100% 100%, 250% 100%;
+  animation: festive-sheen 4.5s linear infinite;
+}
+.festive-gold {
+  background: linear-gradient(100deg, #b8860b 0%, #d4af37 30%, #fff1b8 50%, #d4af37 70%, #b8860b 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+  animation: festive-gold 3s ease-in-out infinite;
+}
+@keyframes festive-sheen { from { background-position: 0 0, 100% 0; } to { background-position: 0 0, -150% 0; } }
+@keyframes festive-gold { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .festive-surface, .festive-gold { animation: none; }
+}

@@ -103,19 +103,32 @@ function Rings({ className = "" }) {
       {RING_Y.map((y) => (
         <span
           key={y}
-          className="absolute block h-[13px] -translate-y-1/2 rounded-full"
-          style={{ top: y, left: -(HOLE_INSET + 4), width: (HOLE_INSET + 4) * 2, border: "3px solid", borderColor: "#f1f3f6 #8d9199 #63676f #b9bcc3", boxShadow: "0 3px 5px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.6)" }}
-        />
+          className="absolute block h-[12px] -translate-y-1/2 overflow-hidden rounded-full"
+          style={{
+            top: y,
+            left: -(HOLE_INSET + 4),
+            width: (HOLE_INSET + 4) * 2,
+            // Solid chrome rod: bright top edge, specular band, dark core, warm bounce light underneath.
+            background: "linear-gradient(180deg, #ffffff 0%, #e6e9ee 14%, #f9fafb 26%, #a9aeb7 46%, #5e636c 62%, #7d838c 76%, #c4c8cf 90%, #8b9099 100%)",
+            boxShadow: "0 3px 5px rgba(0,0,0,0.5), 0 1px 1px rgba(0,0,0,0.35), inset 0 0 0 0.5px rgba(40,44,52,0.55), inset 2px 0 2px rgba(255,255,255,0.35), inset -2px 0 3px rgba(0,0,0,0.3)",
+          }}
+        >
+          {/* Joint where the two halves of the ring snap together, plus a glint */}
+          <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.55), rgba(0,0,0,0.15))" }} />
+          <span className="absolute left-[18%] top-[18%] h-[22%] w-[28%] rounded-full bg-white/80 blur-[0.5px]" />
+        </span>
       ))}
     </div>
   );
 }
 
-const TAB_LEFT = ["5%", "35.5%", "66%"];
+// Top tabs share the width evenly: 3 tabs as before, 4+ tabs narrower.
+const TAB_W = BINDER_TABS.length <= 3 ? 29 : 22.5;
+const TAB_LEFT = BINDER_TABS.map((_, i) => `${BINDER_TABS.length <= 3 ? 5 + i * 30.5 : 3 + i * 24.5}%`);
 
 /** A leaf's tab. The front sits on the right-hand page; the back is the same tab, mirrored, once the leaf has turned. */
 function LeafTab({ tab, i, back, on, glow, onPick, hidden }) {
-  const pos = { left: TAB_LEFT[i] };
+  const pos = { left: TAB_LEFT[i], width: `${TAB_W}%` };
   return (
     <motion.button
       type="button"
@@ -130,10 +143,10 @@ function LeafTab({ tab, i, back, on, glow, onPick, hidden }) {
       animate={{ y: on ? -5 : 0, filter: glow ? ["brightness(1)", "brightness(1.35)", "brightness(1)"] : "brightness(1)" }}
       transition={glow ? { duration: 0.6, delay: 0.15 + i * 0.25 } : { type: "spring", stiffness: 420, damping: 30 }}
       whileHover={{ y: -6 }}
-      className="absolute -top-[30px] h-[46px] w-[29%] overflow-hidden rounded-t-[10px] px-1 pb-4 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:-top-[34px] sm:text-[0.72rem]"
-      style={{ ...pos, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, scaleX: back ? -1 : 1, background: `${TAB_SHEEN}, ${tab.color}`, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" }}
+      className={`absolute -top-[30px] h-[46px] ${tab.festive ? "festive-surface" : ""} overflow-hidden rounded-t-[10px] px-1 pb-4 pt-1.5 text-center text-[0.66rem] font-bold uppercase leading-tight tracking-wide text-white sm:-top-[34px] sm:text-[0.72rem]`}
+      style={{ ...pos, visibility: hidden ? "hidden" : undefined, opacity: hidden ? 0 : 1, scaleX: back ? -1 : 1, ...(tab.festive ? {} : { background: `${TAB_SHEEN}, ${tab.color}`, textShadow: "0 1px 1px rgba(0,0,0,0.25)" }), boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px rgba(0,0,0,0.08)" }}
     >
-      {tab.short || tab.label}
+      {tab.festive ? <span className="festive-gold">{tab.short || tab.label}</span> : tab.short || tab.label}
       {glow && !back ? (
         <motion.span aria-hidden="true" className="absolute inset-y-0 w-1/2 -skew-x-12" style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)" }} initial={{ left: "-60%" }} animate={{ left: "120%" }} transition={{ duration: 0.6, delay: 0.15 + i * 0.25 }} />
       ) : null}
@@ -141,50 +154,7 @@ function LeafTab({ tab, i, back, on, glow, onPick, hidden }) {
   );
 }
 
-/**
- * The red and orange edge tabs, fixed to the right edge of the last page: they turn with it like any part of the sheet.
- * Web (mouse): they always peek out past the right edge of the stack; their labels show only on the last page, and a
- * click on a bare peeking tab turns to that page. Touch screens: they sit just inside the edge and show on the last page.
- */
-function EndTabs({ onClose, onScroll, onPeek, inside, active }) {
-  const base = `pointer-events-auto absolute flex w-6 items-center justify-center text-[0.6rem] font-bold uppercase tracking-[0.1em] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${inside ? "right-0 h-[40%] rounded-l-md" : "-right-[22px] h-[27%] rounded-r-md"}`;
-  const style = (c) => ({ writingMode: "vertical-rl", background: `${TAB_SHEEN}, ${c}`, boxShadow: "2px 3px 8px rgba(0,0,0,0.35)", textShadow: "0 1px 1px rgba(0,0,0,0.25)" });
-  const tab = (label, color, pos, onPick) => (
-    <motion.button
-      type="button"
-      onClick={active ? onPick : onPeek}
-      tabIndex={active ? 0 : -1}
-      aria-hidden={active ? undefined : "true"}
-      initial={false}
-      animate={{ opacity: inside && !active ? 0 : 1 }}
-      transition={{ duration: 0.3, delay: active ? 0.4 : 0 }}
-      whileHover={{ x: inside ? -2 : 4 }}
-      className={`${base} ${pos}`}
-      style={{ ...style(color), pointerEvents: inside && !active ? "none" : "auto" }}
-    >
-      <motion.span initial={false} animate={{ opacity: active ? 1 : 0 }} transition={{ duration: 0.35, delay: active ? 0.45 : 0 }}>
-        {label}
-      </motion.span>
-    </motion.button>
-  );
-  return (
-    <div className="pointer-events-none absolute inset-y-0 right-0 z-[66] w-6">
-      {tab("Close the Lookbook", "#c4503f", inside ? "top-[8%]" : "top-[10%]", onClose)}
-      {tab("Keep scrolling ↓", "#c2842a", inside ? "top-[54%]" : "top-[62%]", onScroll)}
-    </div>
-  );
-}
 
-/** Small tab edges down the right side, like the divider stack in the photo. Mouse shortcuts only. */
-function EdgeTabs({ onPick }) {
-  return (
-    <div aria-hidden="true" className="absolute -right-[9px] top-[12%] flex h-[62%] flex-col justify-around">
-      {BINDER_TABS.map((t) => (
-        <button key={t.id} type="button" tabIndex={-1} onClick={() => onPick(t.id)} className="block h-[22%] w-[12px] rounded-r-md" style={{ background: `${TAB_SHEEN}, ${t.color}` }} />
-      ))}
-    </div>
-  );
-}
 
 function Item({ item, color }) {
   return (
@@ -208,10 +178,7 @@ function Item({ item, color }) {
 function TabHeader({ tab, light }) {
   return (
     <div>
-      <span className="inline-block rounded-full px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white" style={{ background: tab.color }}>
-        {tab.items.length} builds
-      </span>
-      <h3 className={`mt-2 text-2xl font-semibold tracking-tight ${light ? "text-white" : "text-[#17171c]"}`}>{tab.label}</h3>
+      <h3 className={`text-2xl font-semibold tracking-tight ${light ? "text-white" : "text-[#17171c]"}`}>{tab.label}</h3>
       <p className={`mt-1 text-sm leading-snug ${light ? "text-white/75" : "text-black/55"}`}>{tab.subtitle}</p>
     </div>
   );
@@ -220,6 +187,7 @@ function TabHeader({ tab, light }) {
 
 const TURN_EASE = [0.45, 0.05, 0.2, 1];
 const LOOKBOOK_URL = "https://lookbook.pursuit.org/people/bo-moldenhauer";
+
 
 /**
  * The Pursuit Lookbook card (Bo's photo card), tucked into a pocket. A tap (or click) slides it out of the sleeve with a
@@ -377,7 +345,6 @@ function Face({ tab, back, hidden }) {
 export default function Binder() {
   const reduce = useReducedMotion();
   const spread = useSpread();
-  const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
   const rootRef = useRef(null);
 
   // Phones (a foldable's outer screen included): open the site on the binder cover, full screen.
@@ -430,10 +397,6 @@ export default function Binder() {
     setMoving({ from: idx, to: n });
     setIdx(n);
     setOpen(true);
-  };
-  const keepScrolling = () => {
-    const el = document.getElementById("case-studies");
-    if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   const pick = (id) => goTo(BINDER_TABS.findIndex((t) => t.id === id));
   const closeBinder = () => { setSnap(true); setMoving({ from: 0, to: 0 }); setIdx(0); setCoverTop(true); setCoverGone(false); setOpen(false); };
@@ -533,7 +496,6 @@ export default function Binder() {
                     <>
                       <LeafTab tab={t} i={i} on={open && i === idx} glow={glow && !turned} onPick={pick} />
                       <Face tab={t} />
-                      {i === N - 1 ? <EndTabs inside={!spread || coarse} active={open && idx === N - 1 && moving.from === moving.to} onClose={closeBinder} onScroll={keepScrolling} onPeek={() => goTo(N - 1)} /> : null}
                     </>
                   }
                   back={

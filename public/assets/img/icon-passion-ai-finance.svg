@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#070B14"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="node" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+
+  <!-- Neural connections -->
+  <g stroke="#22D3EE" stroke-width="2.5" opacity="0.55" fill="none">
+    <line x1="256" y1="170" x2="150" y2="300"/>
+    <line x1="256" y1="170" x2="362" y2="300"/>
+    <line x1="150" y1="300" x2="256" y2="390"/>
+    <line x1="362" y1="300" x2="256" y2="390"/>
+    <line x1="256" y1="170" x2="256" y2="390"/>
+    <line x1="150" y1="300" x2="362" y2="300"/>
+  </g>
+
+  <!-- Bar chart -->
+  <g>
+    <rect x="120" y="300" width="42" height="130" rx="8" fill="url(#bar)" opacity="0.9"/>
+    <rect x="180" y="250" width="42" height="180" rx="8" fill="url(#bar)" opacity="0.9"/>
+    <rect x="240" y="200" width="42" height="230" rx="8" fill="url(#bar)"/>
+    <rect x="300" y="280" width="42" height="150" rx="8" fill="url(#bar)" opacity="0.9"/>
+    <rect x="360" y="230" width="42" height="200" rx="8" fill="url(#bar)" opacity="0.9"/>
+  </g>
+
+  <!-- Neural nodes -->
+  <g>
+    <circle cx="256" cy="170" r="26" fill="url(#node)" filter="url(#blur)" opacity="0.6"/>
+    <circle cx="256" cy="170" r="18" fill="url(#node)"/>
+    <circle cx="150" cy="300" r="14" fill="#22D3EE" opacity="0.85"/>
+    <circle cx="362" cy="300" r="14" fill="#22D3EE" opacity="0.85"/>
+    <circle cx="256" cy="390" r="16" fill="#10B981" opacity="0.9"/>
+  </g>
+
+  <!-- Spark dots -->
+  <circle cx="256" cy="170" r="30" fill="none" stroke="#22D3EE" stroke-width="1.5" opacity="0.4"/>
+  <circle cx="256" cy="170" r="40" fill="none" stroke="#22D3EE" stroke-width="1" opacity="0.2"/>
+</svg>

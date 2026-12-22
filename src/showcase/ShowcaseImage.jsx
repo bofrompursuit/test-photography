@@ -10,7 +10,7 @@ export default function ShowcaseImage({ src, gradient, alt, className = "" }) {
         className="absolute inset-0 block"
         style={{ backgroundImage: gradient }}
       />
-      {!failed && (
+      {!failed && src && (
         <img
           src={src}
           alt={alt}
