@@ -347,11 +347,8 @@ export default function Binder() {
   const spread = useSpread();
   const rootRef = useRef(null);
 
-  // Phones (a foldable's outer screen included): open the site on the binder cover, full screen.
-  const [splash, setSplash] = useState(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(pointer: coarse) and (max-width: 932px) and (max-height: 932px)").matches &&
-    !window.matchMedia(SPREAD_QUERY).matches);
+  // The full-screen phone cover splash is retired: visitors land on the hero, and the binder opens in place.
+  const [splash, setSplash] = useState(false);
   const [splashOpening, setSplashOpening] = useState(false);
   useEffect(() => {
     if (!splash) return undefined;

@@ -69,8 +69,12 @@
 
     <!-- INTRO VIDEO: right below the hero headline -->
     <section id="intro-video" class="section intro-video" aria-labelledby="intro-video-title">
-      <h2 id="intro-video-title" class="intro-video__title">Meet Bo</h2>
-      <p class="intro-video__lead">From financial rigor to AI products: the story behind the builds.</p>
+      <!-- Ambient heart loop behind the section; decorative, muted, stilled for reduced motion. -->
+      <video class="ambient-bg" data-ambient-bg src="/assets/video/Heart.MP4" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+      <div class="intro-video__head">
+        <h2 id="intro-video-title" class="intro-video__title">Meet Bo</h2>
+        <p class="intro-video__lead">Play the video below <span aria-hidden="true">↓</span></p>
+      </div>
       <div class="intro-video__frame">
         <video
           src="/assets/video/meet-bo.mp4"

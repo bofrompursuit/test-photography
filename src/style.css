@@ -672,7 +672,8 @@ video {
 }
 
 /* ---------- Intro video (below the hero) ---------- */
-.intro-video { text-align: center; padding-bottom: 0; } /* the next section brings its own top space */
+.intro-video { position: relative; isolation: isolate; overflow: clip; padding-bottom: 0; } /* the next section brings its own top space */
+.intro-video__head { max-width: 1040px; margin: 0 auto; text-align: right; }
 /* Same type as the React section headers (Tech Lookbook, Stay in touch). */
 .intro-video__title {
   margin: 0;
@@ -683,7 +684,7 @@ video {
   color: #fff;
 }
 .intro-video__lead {
-  margin: 12px auto 0;
+  margin: 8px 0 0 auto;
   max-width: 42rem;
   font-size: 1rem;
   line-height: 1.5;
@@ -741,3 +742,29 @@ video {
 @media (prefers-reduced-motion: reduce) {
   .festive-surface, .festive-gold { animation: none; }
 }
+
+/* ---------- Ambient video backgrounds (heart: Meet Bo, roots: Start a Project) ---------- */
+.ambient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.32;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(90% 80% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(90% 80% at 50% 50%, #000 35%, transparent 100%);
+}
+@media (prefers-reduced-motion: reduce) { .ambient-bg { opacity: 0.18; } }
+
+/* Visible keyboard focus everywhere it isn't already styled. */
+a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* What's Inside: on an unfolded Duo, one column of three tiles per screen, the gap straddling the hinge. */
+@media (horizontal-viewport-segments: 2) {
+  .inside-grid { grid-template-columns: repeat(2, 1fr); column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw) + 48px); }
+}
+
+/* ---------- Ask-Bo assistant ---------- */
+@media (prefers-reduced-motion: reduce) { .assistant-panel { transition: none !important; } }

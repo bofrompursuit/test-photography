@@ -25,7 +25,45 @@ const LINKS = [
     handle: "bomoldenhauer",
     url: "https://linktr.ee/bomoldenhauer?utm_source=linktree_profile_share&ltsid=044edb07-7d48-4ec0-81ad-90e9200405d5",
   },
+  {
+    label: "Pursuit Lookbook",
+    handle: "lookbook.pursuit.org/people/bo-moldenhauer",
+    url: "https://lookbook.pursuit.org/people/bo-moldenhauer",
+  },
 ];
+
+// Calendar pass: a blue-green (teal) card that opens the Pursuit calendar.
+export const PURSUIT_CALENDAR_URL = "https://calendar.google.com/calendar?authuser=1";
+export const CALENDAR_TEAL = "#0E8C8C";
+export const CALENDAR_THEME = {
+  background: CALENDAR_TEAL,
+  foreground: "#ffffff",
+  divider: "rgba(255,255,255,0.22)",
+  font: '"Helvetica Neue", Helvetica, Arial, system-ui, sans-serif',
+};
+
+export function CalendarCard() {
+  return (
+    <div className="flex h-full flex-col items-center gap-5 text-center text-white" style={{ fontFamily: CALENDAR_THEME.font }}>
+      <span aria-hidden="true" className="grid h-20 w-20 place-items-center rounded-2xl bg-white text-4xl shadow-[0_12px_32px_-12px_rgba(0,0,0,0.45)]">📅</span>
+      <p className="text-sm font-medium leading-relaxed text-white/90">
+        See what&rsquo;s coming up on the Pursuit calendar and find a time that works.
+      </p>
+      <motion.a
+        href={PURSUIT_CALENDAR_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cursor-target
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.98 }}
+        style={{ color: CALENDAR_TEAL }}
+        className="mt-auto flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-bold uppercase tracking-[0.1em] shadow-[0_8px_24px_-10px_rgba(0,0,0,0.5)] transition-colors hover:bg-white/90"
+      >
+        Open Pursuit Calendar <span aria-hidden="true">↗</span>
+      </motion.a>
+    </div>
+  );
+}
 
 // OneNote's brand purple, used for the Contact pass: white fields and a white
 // send button on purple, like OneNote's own app chrome.
@@ -320,9 +358,10 @@ export function ContributeCard() {
         target="_blank"
         rel="noopener noreferrer"
         data-cursor-target
-        className="mt-auto inline-flex min-h-[44px] items-center px-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/85 underline-offset-4 transition hover:text-white hover:underline"
+        style={{ color: VENMO_BLUE }}
+        className="mt-auto flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-bold uppercase tracking-[0.12em] shadow-[0_8px_24px_-10px_rgba(0,0,0,0.5)] transition hover:bg-white/90 active:scale-[0.98]"
       >
-        Open Venmo ↗
+        Open Venmo <span aria-hidden="true">↗</span>
       </a>
     </div>
   );

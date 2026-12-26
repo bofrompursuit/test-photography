@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ContactCard, ContributeCard, ConnectCard, ContentNeedsCard, FORTH_THEME, VENMO_THEME, ONENOTE_THEME, LINKTREE_THEME } from "./cards";
+import { ContactCard, ContributeCard, ConnectCard, ContentNeedsCard, CalendarCard, FORTH_THEME, VENMO_THEME, ONENOTE_THEME, LINKTREE_THEME, CALENDAR_THEME } from "./cards";
 import StackedCards from "./StackedCards";
 import CustomCursor from "./CustomCursor";
 import Partners from "./Partners";
@@ -28,6 +28,13 @@ const PANELS = [
     blurb: "Start a conversation.",
     theme: ONENOTE_THEME,
     Card: ContactCard,
+  },
+  {
+    id: "calendar",
+    label: "Calendar",
+    blurb: "Pick a time.",
+    theme: CALENDAR_THEME,
+    Card: CalendarCard,
   },
   {
     id: "contribute",

@@ -11,9 +11,10 @@ export default function CaseStudies({ items }) {
   const current = items.find((it) => it.id === openId);
 
   return (
-    <section id="case-studies" aria-label="Case studies" className="scroll-mt-24 px-[clamp(20px,5vw,56px)] py-6 sm:py-8">
-      <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">Case studies</p>
-      <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+    <section id="case-studies" aria-label="Case studies" className="scroll-mt-24 px-[clamp(20px,5vw,56px)] py-10 sm:py-14">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/45">Case studies</p>
+      <p className="mb-6 mt-2 text-sm text-white/60">Tap a build to watch the walk-through and read how it works.</p>
+      <ul className="grid gap-5 sm:grid-cols-3 sm:gap-6">
         {items.map((it) => {
           const on = it.id === openId;
           return (
@@ -33,6 +34,7 @@ export default function CaseStudies({ items }) {
                 <span className="absolute inset-x-4 bottom-4">
                   <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-white/60">{it.kicker}</span>
                   <span className="mt-1 block text-lg font-semibold leading-tight tracking-tight text-white sm:text-xl">{it.title}</span>
+                  {it.sub ? <span className="mt-1 block text-xs leading-snug text-white/70 sm:text-sm">{it.sub}</span> : null}
                 </span>
               </button>
             </li>
@@ -51,8 +53,8 @@ export default function CaseStudies({ items }) {
             transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
             className="overflow-hidden"
           >
-            <div className="relative mt-4 rounded-2xl bg-white/[0.03] ring-1 ring-white/10 ring-inset">
-              <button type="button" onClick={() => setOpenId(null)} className="absolute right-4 top-4 z-10 text-xs font-semibold text-white/50 hover:text-white">
+            <div className="relative mt-6 rounded-2xl bg-white/[0.03] ring-1 ring-white/10 ring-inset">
+              <button type="button" onClick={() => setOpenId(null)} className="absolute right-2 top-2 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-3 text-xs font-semibold text-white/60 hover:text-white">
                 Close ✕
               </button>
               <div className="[&>div]:mx-0 [&>div]:border-0 [&>div]:px-5 sm:[&>div]:px-8">{current.body}</div>

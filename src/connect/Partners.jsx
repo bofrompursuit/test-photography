@@ -37,7 +37,7 @@ const PARTNERS = [
 
 export default function Partners() {
   return (
-    <div className="px-[clamp(20px,5vw,56px)] pt-[clamp(48px,8vh,96px)]">
+    <div className="px-[clamp(20px,5vw,56px)] pt-[clamp(64px,11vh,128px)] pb-[clamp(32px,6vh,72px)]">
       <h2 className="text-center text-[clamp(1.4rem,3vw,2rem)] font-semibold tracking-tight text-white">
         Powered by{" "}
         <a
@@ -51,8 +51,13 @@ export default function Partners() {
         </a>{" "}
         + Partners
       </h2>
+      <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed text-white/60">
+        Pursuit trains adults from underrepresented communities to become AI-native
+        builders and land careers in tech. These partners fund the fellowship, hire its
+        graduates and open doors for the people who build here, me included.
+      </p>
 
-      <ul className="mt-6 grid grid-cols-3 gap-x-6 gap-y-6 sm:grid-cols-5 lg:grid-cols-6 sm:gap-x-10 sm:gap-y-8">
+      <ul className="mx-auto mt-10 grid max-w-[1100px] grid-cols-3 gap-x-8 gap-y-8 sm:mt-14 sm:grid-cols-5 lg:grid-cols-6 sm:gap-x-12 sm:gap-y-10">
         {PARTNERS.map(([slug, name]) => (
           <li key={slug} className="flex h-10 items-center justify-center sm:h-12">
             <img

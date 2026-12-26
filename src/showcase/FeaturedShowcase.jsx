@@ -62,6 +62,15 @@ const OCI_FEATURES = [
   },
 ];
 
+const INSIDE_TILES = [
+  { icon: "🤝", title: 'Colla"BO"rations', sub: "Passion builds with partners", href: "#binder-page" },
+  { icon: "💼", title: "B2B Builds", sub: "AI tools for teams that ship", href: "#binder-page" },
+  { icon: "🏆", title: "Hackathon Winners", sub: "Built fast, judged well", href: "#binder-page" },
+  { icon: "🎄", title: "Christmas Builds", sub: "Seasonal apps & games", href: "#binder-page" },
+  { icon: "🎬", title: "Case Studies", sub: "Video walk-throughs", href: "#case-studies" },
+  { icon: "🚀", title: "Start a Project", sub: "Tool, dashboard, app or video", href: "#starter-project" },
+];
+
 const LOOKBOOK_LINK = (
   <a
     href="https://lookbook.pursuit.org/people/bo-moldenhauer"
@@ -78,14 +87,30 @@ const LOOKBOOK_LINK = (
 export default function FeaturedShowcase() {
   return (
     <>
-      <div className="px-[clamp(20px,5vw,56px)] pt-[clamp(40px,6vh,76px)] text-center">
+      <div className="mx-auto max-w-[1100px] px-[clamp(20px,5vw,56px)] pt-[clamp(40px,6vh,76px)] text-left">
         <h2 className="text-[clamp(1.8rem,4vw,2.75rem)] font-semibold tracking-tight text-white">
           Tech Lookbook
         </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-white/50">
-          Building automated workflows and smart AI tools that optimize finance
-          workflows, eliminate operational bottlenecks, and help teams grow together.
+        <p className="mt-2 text-lg font-medium text-white/80">
+          Browse thru the builds <span aria-hidden="true">→</span>
         </p>
+
+        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">What&rsquo;s Inside</p>
+        {/* Six tiles: 2 columns on phones, 3 per row on wider screens; on an unfolded Duo each screen gets a column of 3 (see .inside-grid). */}
+        <ul className="inside-grid mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+          {INSIDE_TILES.map((t) => (
+            <li key={t.title}>
+              <a
+                href={t.href}
+                className="group flex h-full min-h-[88px] flex-col justify-between rounded-2xl bg-white/[0.04] p-4 ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[0.08] hover:ring-white/30 active:translate-y-0"
+              >
+                <span aria-hidden="true" className="text-2xl">{t.icon}</span>
+                <span className="mt-3 block text-sm font-semibold leading-tight text-white sm:text-base">{t.title}</span>
+                <span className="mt-1 block text-xs leading-snug text-white/55 sm:text-sm">{t.sub}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="pb-[clamp(24px,4vh,48px)]">
@@ -96,7 +121,7 @@ export default function FeaturedShowcase() {
 
         <CaseStudies
           items={[
-            { id: "baseq", kicker: "Pursuit capstone · Team Quay", title: "Project BaseQ", poster: "/assets/poster/baseq-walkthrough.jpg", position: "left center", body: (
+            { id: "baseq", kicker: "Pursuit capstone · Team Quay", title: "Project BaseQ", sub: "One secure platform in place of spreadsheet shuffling", poster: "/assets/poster/baseq-walkthrough.jpg", position: "left center", body: (
 <>
         {/* Case study: BaseQ, placed after Bo in Colla"BO"ration. */}
         {/* Phones: text then video, stacked. Desktop: text left, video right. */}
@@ -159,7 +184,7 @@ export default function FeaturedShowcase() {
         </div>
 </>
             ) },
-            { id: "everytown", kicker: "AWS AI for Good · NYC winner", title: "Everytown: OCI Capacity Coach", poster: "/assets/poster/oci-capacity-coach.jpg", position: "center 20%", body: (
+            { id: "everytown", kicker: "AWS AI for Good · NYC winner", title: "Everytown: OCI Capacity Coach", sub: "AI coach that scores capacity and plans the next 12 weeks", poster: "/assets/poster/oci-capacity-coach.jpg", position: "center 20%", body: (
 <>
         {/* Case study: Everytown, placed after BaseQ. Same layout; the video is
             vertical (9:16), so it sits in a phone-width frame instead of a wide one. */}
@@ -228,13 +253,13 @@ export default function FeaturedShowcase() {
         </div>
 </>
             ) },
-            { id: "ops", kicker: "Operations dashboard", title: "Ops Inventory", poster: "/assets/poster/ops-inventory.jpg", position: "left center", body: (
+            { id: "ops", kicker: "Operations dashboard", title: "Ops Inventory: Reorder Dashboard", sub: "Low stock, reorders and supplier emails in one view", poster: "/assets/poster/ops-inventory.jpg", position: "left center", body: (
 <>
         {/* Case study: Ops Inventory, placed after Everytown. Text left, video right on desktop. */}
         <div className="mx-[clamp(20px,5vw,56px)] border-t border-white/10 py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12">
           <div>
             <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
-              Case Study: Ops Inventory
+              Case Study: Ops Inventory: Reorder Dashboard
             </h3>
             <p className="mt-2 max-w-3xl text-base font-medium text-white/85">
               Know what&rsquo;s running low, what to reorder and who to email, at a glance.

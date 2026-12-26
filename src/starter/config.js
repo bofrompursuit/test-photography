@@ -92,11 +92,14 @@ export const STEPS = [
         required: true,
         // Each option's `value` keys into PROJECT_DETAILS for step 4.
         options: [
+          { value: "tool", label: "A tool (AI or workflow automation)" },
+          { value: "dashboard", label: "A dashboard (data, ops or reporting)" },
+          { value: "app", label: "An app (web or mobile)" },
+          { value: "musicVideo", label: "A music video" },
           { value: "website", label: "A website (new build or redesign)" },
           { value: "brand", label: "Brand identity (logo and visual system)" },
           { value: "photoShoot", label: "A photo shoot" },
           { value: "videoShoot", label: "A video shoot" },
-          { value: "musicVideo", label: "A music video" },
           { value: "campaign", label: "A campaign or launch" },
           { value: "other", label: "Something else" },
         ],
@@ -325,6 +328,9 @@ export const PROJECT_DETAILS = {
       placeholder: "Videos, photos, landing page, ad creative...",
     },
   ],
+  tool: [{ id: "toolJob", type: "textarea", label: "What should the tool do, and who uses it?" }],
+  dashboard: [{ id: "dashboardData", type: "textarea", label: "What data goes in, and what decisions should it help with?" }],
+  app: [{ id: "appIdea", type: "textarea", label: "What's the app, and is it web, iPhone or both?" }],
   other: [{ id: "description", type: "textarea", label: "Tell us about it" }],
 };
 

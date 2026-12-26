@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { mountShowcase } from "./showcase/mount.jsx";
 import { mountStarterProject } from "./starter/mount.jsx";
 import { mountConnect } from "./connect/mount.jsx";
+import { mountAssistant } from "./assistant/Assistant.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 // Phones resize the viewport whenever the address bar or keyboard slides in;
@@ -116,6 +117,16 @@ if (!prefersReducedMotion && heroVideoWrap) {
     .to("[data-hero] .scroll-cue", { opacity: 0, ease: "none" }, 0);
 }
 
+/* ---------- Ambient video backgrounds: play only while on screen ---------- */
+document.querySelectorAll("[data-ambient-bg]").forEach((bg) => {
+  bg.muted = true;
+  if (prefersReducedMotion) return; // stays on its first frame
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) bg.play().catch(() => {});
+    else bg.pause();
+  }).observe(bg);
+});
+
 /* ---------- Mount the React islands ---------- */
 const showcaseRoot = document.getElementById("showcase-root");
 if (showcaseRoot) mountShowcase(showcaseRoot);
@@ -125,6 +136,11 @@ if (starterRoot) mountStarterProject(starterRoot);
 
 const connectRoot = document.getElementById("connect-root");
 if (connectRoot) mountConnect(connectRoot);
+
+const assistantRoot = document.createElement("div");
+assistantRoot.id = "assistant-root";
+document.body.appendChild(assistantRoot);
+mountAssistant(assistantRoot);
 
 // The footer (copyright, ambient audio toggle, "go home" link) is rendered
 // and fully wired inside ConnectSection itself — nothing left to do here.
