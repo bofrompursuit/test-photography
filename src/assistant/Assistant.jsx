@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 const GREETING = { role: "assistant", content: "Hi! I'm Bo's AI guide. Ask me about the builds, or how to start a project." };
 const SUGGESTIONS = ["What has Bo built?", "Can Bo build me a dashboard?", "How do I book time?"];
 
-/** Floating "Ask Bo's AI" button and chat panel. Talks to /api/chat (api/chat.js). */
+/** "AI Help" chat panel, opened from the site nav. Talks to /api/chat (api/chat.js). */
 function Assistant() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([GREETING]);
@@ -13,6 +13,21 @@ function Assistant() {
   const [error, setError] = useState("");
   const listRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Opened from the "AI Help" link in the site nav (index.html).
+  useEffect(() => {
+    const link = document.querySelector("[data-ai-help]");
+    if (!link) return undefined;
+    const onClick = (e) => { e.preventDefault(); setOpen((o) => !o); };
+    link.addEventListener("click", onClick);
+    return () => link.removeEventListener("click", onClick);
+  }, []);
+  useEffect(() => {
+    const link = document.querySelector("[data-ai-help]");
+    link?.setAttribute("aria-expanded", String(open));
+    link?.classList.toggle("is-active", open);
+    if (!open && document.activeElement?.closest?.("#assistant-panel")) link?.focus();
+  }, [open]);
 
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [messages, busy]);
   useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
@@ -49,27 +64,18 @@ function Assistant() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls="assistant-panel"
-        aria-label={open ? "Close Bo's AI assistant" : "Open Bo's AI assistant"}
-        className="fixed bottom-[max(16px,env(safe-area-inset-bottom))] right-[max(16px,env(safe-area-inset-right))] z-[150] flex min-h-[52px] items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black shadow-[0_12px_32px_-8px_rgba(0,0,0,0.6)] transition hover:scale-[1.03] active:scale-[0.97]"
-      >
-        <span aria-hidden="true">{open ? "✕" : "✨"}</span>
-        {open ? "Close" : "Ask Bo's AI"}
-      </button>
-
       <div
         id="assistant-panel"
         role="dialog"
         aria-label="Bo's AI assistant"
         hidden={!open}
-        className="assistant-panel fixed bottom-[calc(max(16px,env(safe-area-inset-bottom))+64px)] right-[max(16px,env(safe-area-inset-right))] z-[150] flex h-[min(520px,70vh)] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl bg-[#121216]/95 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-xl"
+        className="assistant-panel fixed right-[max(16px,env(safe-area-inset-right))] top-[calc(var(--header-h)+env(safe-area-inset-top)+8px)] z-[150] flex h-[min(520px,70vh)] w-[min(380px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl bg-[#121216]/95 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-xl"
       >
-        <div className="border-b border-white/10 px-5 py-4">
-          <p className="text-sm font-semibold">Bo&rsquo;s AI guide</p>
+        <div className="relative border-b border-white/10 px-5 py-4 pr-14">
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close AI Help" className="absolute right-2 top-2 grid min-h-[44px] min-w-[44px] place-items-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white">
+            <span aria-hidden="true">✕</span>
+          </button>
+          <p className="text-sm font-semibold">AI Help</p>
           <p className="text-xs text-white/50">Answers can be wrong; for anything important, use Contact.</p>
         </div>
 
