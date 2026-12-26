@@ -409,6 +409,12 @@ export default function Binder() {
     if (spread) goTo(0);
     else closeBinder();
   }, [spread]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The "Flip thru the pages" CTA above the binder scrolls here and opens it.
+  useEffect(() => {
+    const onOpen = () => { if (!open) setTimeout(() => goTo(0), 450); };
+    window.addEventListener("lookbook:open", onOpen);
+    return () => window.removeEventListener("lookbook:open", onOpen);
+  });
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === "Escape") closeBinder(); };
@@ -427,7 +433,7 @@ export default function Binder() {
   const hi = Math.max(moving.from, moving.to);
 
   return (
-    <div ref={rootRef} className="w-full overflow-x-clip pb-10 pt-12">
+    <div ref={rootRef} id="lookbook-binder" className="w-full scroll-mt-20 overflow-x-clip pb-10 pt-12">
       {splash && typeof document !== "undefined"
         ? createPortal(
             <div className="fixed inset-0 z-[200] bg-[#0a0a0c]" style={{ perspective: 2000 }} role="dialog" aria-label="Tech Lookbook cover">

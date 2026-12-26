@@ -85,6 +85,16 @@ export default function FeaturedShowcase() {
         <p className="mt-2 text-lg font-medium text-white/80">
           Browse thru the builds <span aria-hidden="true">→</span>
         </p>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55 sm:text-base">
+          Best on an iPhone Duo: unfold it and flip thru the pages like a real binder.
+        </p>
+        <a
+          href="#lookbook-binder"
+          onClick={() => window.dispatchEvent(new Event("lookbook:open"))}
+          className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-black shadow-[0_8px_24px_-10px_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:bg-white/90 active:translate-y-0 active:scale-[0.98]"
+        >
+          <span aria-hidden="true">📖</span> Flip thru the pages
+        </a>
       </div>
 
       <div className="pb-[clamp(24px,4vh,48px)]">
