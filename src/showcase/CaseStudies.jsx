@@ -22,27 +22,29 @@ export default function CaseStudies({ items }) {
       <p className="mb-8 mt-2 max-w-xl text-sm leading-relaxed text-white/55 sm:text-base">
         Tap a build to watch the walk-through and read how it works.
       </p>
-      <ul className="grid gap-5 sm:grid-cols-3 sm:gap-6">
+      <ul className="grid gap-8 sm:grid-cols-3 sm:gap-6">
         {items.map((it) => {
           const on = it.id === openId;
           return (
             <li key={it.id}>
+              {/* Clean thumbnail (the posters carry their own titles); caption sits below, not on top. */}
               <button
                 type="button"
                 onClick={() => setOpenId(on ? null : it.id)}
                 aria-expanded={on}
                 aria-controls="case-study-panel"
-                className={`group relative block aspect-[16/10] w-full overflow-hidden rounded-2xl bg-black text-left ring-1 ring-inset transition sm:aspect-[4/3] ${on ? "ring-2 ring-white/80" : "ring-white/10 hover:ring-white/30"}`}
+                className="group block w-full text-left"
               >
-                <img src={it.poster} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" style={{ objectPosition: it.position || "center" }} decoding="async" />
-                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                <span aria-hidden="true" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-black shadow-lg transition-transform group-hover:scale-110">
-                  {on ? "✕" : "▶"}
+                <span className={`relative block aspect-[16/10] overflow-hidden rounded-2xl bg-black ring-1 ring-inset transition ${on ? "ring-2 ring-white/80" : "ring-white/10 group-hover:ring-white/30"}`}>
+                  <img src={it.poster} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" style={{ objectPosition: it.position || "center" }} decoding="async" />
+                  <span aria-hidden="true" className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-black shadow-lg transition-transform group-hover:scale-110">
+                    {on ? "✕" : "▶"}
+                  </span>
                 </span>
-                <span className="absolute inset-x-4 bottom-4">
-                  <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-white/60">{it.kicker}</span>
-                  <span className="mt-1 block text-lg font-semibold leading-tight tracking-tight text-white sm:text-xl">{it.title}</span>
-                  {it.sub ? <span className="mt-1 block text-xs leading-snug text-white/70 sm:text-sm">{it.sub}</span> : null}
+                <span className="mt-3 block px-1">
+                  <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-white/50">{it.kicker}</span>
+                  <span className="mt-1 block text-lg font-semibold leading-tight tracking-tight text-white transition-colors group-hover:text-white/85 sm:text-xl">{it.title}</span>
+                  {it.sub ? <span className="mt-1 block text-sm leading-snug text-white/60">{it.sub}</span> : null}
                 </span>
               </button>
             </li>
