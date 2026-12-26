@@ -62,15 +62,6 @@ const OCI_FEATURES = [
   },
 ];
 
-const INSIDE_TILES = [
-  { icon: "🤝", title: 'Colla"BO"rations', sub: "Passion builds with partners", href: "#binder-page" },
-  { icon: "💼", title: "B2B Builds", sub: "AI tools for teams that ship", href: "#binder-page" },
-  { icon: "🏆", title: "Hackathon Winners", sub: "Built fast, judged well", href: "#binder-page" },
-  { icon: "🎄", title: "Christmas Builds", sub: "Seasonal apps & games", href: "#binder-page" },
-  { icon: "🎬", title: "Case Studies", sub: "Video walk-throughs", href: "#case-studies" },
-  { icon: "🚀", title: "Start a Project", sub: "Tool, dashboard, app or video", href: "#starter-project" },
-];
-
 const LOOKBOOK_LINK = (
   <a
     href="https://lookbook.pursuit.org/people/bo-moldenhauer"
@@ -94,23 +85,6 @@ export default function FeaturedShowcase() {
         <p className="mt-2 text-lg font-medium text-white/80">
           Browse thru the builds <span aria-hidden="true">→</span>
         </p>
-
-        <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">What&rsquo;s Inside</p>
-        {/* Six tiles: 2 columns on phones, 3 per row on wider screens; on an unfolded Duo each screen gets a column of 3 (see .inside-grid). */}
-        <ul className="inside-grid mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          {INSIDE_TILES.map((t) => (
-            <li key={t.title}>
-              <a
-                href={t.href}
-                className="group flex h-full min-h-[88px] flex-col rounded-2xl bg-white/[0.04] p-4 ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[0.08] hover:ring-white/30 active:translate-y-0"
-              >
-                <span aria-hidden="true" className="text-2xl">{t.icon}</span>
-                <span className="mt-3 block text-sm font-semibold leading-tight text-white sm:text-base">{t.title}</span>
-                <span className="mt-1 block text-xs leading-snug text-white/55 sm:text-sm">{t.sub}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <div className="pb-[clamp(24px,4vh,48px)]">

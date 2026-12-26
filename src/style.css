@@ -768,10 +768,5 @@ video {
 /* Visible keyboard focus everywhere it isn't already styled. */
 a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-/* What's Inside: on an unfolded Duo, one column of three tiles per screen, the gap straddling the hinge. */
-@media (horizontal-viewport-segments: 2) {
-  .inside-grid { grid-template-columns: repeat(2, 1fr); column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw) + 48px); }
-}
-
 /* ---------- Ask-Bo assistant ---------- */
 @media (prefers-reduced-motion: reduce) { .assistant-panel { transition: none !important; } }
