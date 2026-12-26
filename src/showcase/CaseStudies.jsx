@@ -11,9 +11,17 @@ export default function CaseStudies({ items }) {
   const current = items.find((it) => it.id === openId);
 
   return (
-    <section id="case-studies" aria-label="Case studies" className="scroll-mt-24 px-[clamp(20px,5vw,56px)] py-10 sm:py-14">
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/45">Case studies</p>
-      <p className="mb-6 mt-2 text-sm text-white/60">Tap a build to watch the walk-through and read how it works.</p>
+    <section id="case-studies" aria-labelledby="case-studies-title" className="scroll-mt-24 px-[clamp(20px,5vw,56px)] py-10 sm:py-14">
+      {/* Same heading treatment as Tech Lookbook. */}
+      <h2 id="case-studies-title" className="text-[clamp(1.8rem,4vw,2.75rem)] font-semibold tracking-tight text-white">
+        Case Studies
+      </h2>
+      <p className="mt-2 text-lg font-medium text-white/80">
+        Watch the builds in action <span aria-hidden="true">→</span>
+      </p>
+      <p className="mb-8 mt-2 max-w-xl text-sm leading-relaxed text-white/55 sm:text-base">
+        Tap a build to watch the walk-through and read how it works.
+      </p>
       <ul className="grid gap-5 sm:grid-cols-3 sm:gap-6">
         {items.map((it) => {
           const on = it.id === openId;
