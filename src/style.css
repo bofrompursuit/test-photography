@@ -750,7 +750,7 @@ video {
   .festive-surface, .festive-gold { animation: none; }
 }
 
-/* ---------- Ambient video backgrounds (heart: Meet Bo, roots: Start a Project) ---------- */
+/* ---------- Ambient video background (roots: Start a Project) ---------- */
 .ambient-bg {
   position: absolute;
   inset: 0;
