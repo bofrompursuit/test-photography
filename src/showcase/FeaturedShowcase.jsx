@@ -102,7 +102,7 @@ export default function FeaturedShowcase() {
             <li key={t.title}>
               <a
                 href={t.href}
-                className="group flex h-full min-h-[88px] flex-col justify-between rounded-2xl bg-white/[0.04] p-4 ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[0.08] hover:ring-white/30 active:translate-y-0"
+                className="group flex h-full min-h-[88px] flex-col rounded-2xl bg-white/[0.04] p-4 ring-1 ring-inset ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[0.08] hover:ring-white/30 active:translate-y-0"
               >
                 <span aria-hidden="true" className="text-2xl">{t.icon}</span>
                 <span className="mt-3 block text-sm font-semibold leading-tight text-white sm:text-base">{t.title}</span>
